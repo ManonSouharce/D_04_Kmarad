@@ -8,7 +8,7 @@ Dépot pour SAE S3.01 A&amp;D : Développement d’application et Gestion de pro
 - SOUHARCE Manon :
 - THILAGARAJAH Varshaa :
 
-  **ENSEIGNANT EXPERT ET KE TUTEUR:**
+  **ENSEIGNANT EXPERT ET LE TUTEUR:**
   - Enseignant Expert : 
   - Enseignant tuteur : CHBEIR Richard
 
