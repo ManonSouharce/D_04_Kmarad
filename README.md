@@ -1,15 +1,16 @@
 # D_04_HELPUdiant
 Dépot pour SAE S3.01 A&amp;D : Développement d’application et Gestion de projet
 **ROLES DES L'EQUIPE : **
-- BELAHOUAS Kamyl : 
+- BELHAOUAS Kamyl : 
 - BONNECHOSE Jules :
 - MALIAR Tom :
 - SERRES Adrien :
 - SOUHARCE Manon :
+- THILAGARAJAH Varshaa :
 
   **ENSEIGNANT EXPERT ET KE TUTEUR:**
-  - Enseignant Expert :
-  - Enseignant tuteur : 
+  - Enseignant Expert : 
+  - Enseignant tuteur : CHBEIR Richard
 
 __**STRUCTURE (temporaire) DU FICHIER**__
 
