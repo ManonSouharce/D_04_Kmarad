@@ -1,0 +1,4 @@
+echo "node_modules/" >> .gitignore
+echo "D_04_HELPUdiant/node_modules/" >> .gitignore
+echo "config.ini" >> .gitignore
+echo "vendor/" >> .gitignore
