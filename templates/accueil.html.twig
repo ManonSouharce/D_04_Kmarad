@@ -1,0 +1,26 @@
+{% extends 'base_template.html.twig' %}
+    
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Accueil</title> {% endblock %}
+    
+{% block content %}
+    <main>
+        <h1>Page d'accueil HELPudiant</h1> 
+        <body>
+            <div id="sidebar" class="salonVignette">
+                <ul>
+                    <li><a href="./Magasin.php">Magasin</a></li>
+                    <li><a href="./salonVert.php">Salon Vert</a></li>
+                    //
+                    <li><a href="./rien">Salon Rouge</a></li>
+                    <li><a href="./rien">Salon Jaune</a></li>
+                    //
+                </ul>
+            </div>
+            <div id="salonOuvert" class="salon">
+                Messages
+            </div>
+    
+        </body>
+    </main>
+    
+{% endblock %}
