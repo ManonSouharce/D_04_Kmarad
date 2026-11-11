@@ -16,7 +16,6 @@ class NewsletterDao
         $this->chemin = $chemin ?? dirname(__DIR__, 2) . '/data/newsletter.json';
     }
 
-    /** Lecture-modification-écriture atomique. $fn reçoit la liste par référence. */
     private function modifier(callable $fn)
     {
         $dossier = dirname($this->chemin);
