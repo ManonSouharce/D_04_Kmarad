@@ -1,10 +1,10 @@
 <?php
 
 //Connexion à la base de données
-define('DB_HOST', 'https://phpmyadmin.alwaysdata.com/phpmyadmin/index.php?route=/&lang=en');
-define('DB_NAME', 'temporairekamyl_1234');
+define('DB_HOST', 'mysql-temporairekamyl.alwaysdata.net');
+define('DB_NAME', 'temporairekamyl_projet_sae');
 define('DB_USER', 'temporairekamyl');
-define('DB_PASS', '');
+define('DB_PASS', 'temporairekamyl_1234');
 
 define('PREFIXE_TABLE', 'temporairekamyl_projet_sae');
 
