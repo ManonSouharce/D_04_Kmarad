@@ -12,29 +12,12 @@ Dépot pour SAE S3.01 A&amp;D : Développement d’application et Gestion de pro
   - Enseignant Expert : 
   - Enseignant tuteur : CHBEIR Richard
 
+__**REGLES DE TRAVAIL : **__
+1 : Nous ne touchons jamais à la branche "main" ! 
+2 : Chaque membre de l'équipe de dev se doit de créer sa propre branche à partir de la brache "dev"
+3 : une fonctionnalité = une branche !
+
 __**STRUCTURE (temporaire) DU FICHIER**__
 
-D_04_HELPUdiant/
-  .gitignore    
-  README.md
-  LICENCE
-  docs/        
-  asset/
-    images/
-    styles/
-    fonts/
-  src/
-    main.ext
-    core/
-      models/
-      services/
-    ui/
-      compoments/
-      views/
-    data/
-      database/
-      network/
-    utils/
-  tests/
-    unit/
-    integration/
+pas de structure officielle pur l'instant...
+
