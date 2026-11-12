@@ -37,5 +37,4 @@ if (isset($_POST['login']) && isset($_POST['password'])) {
         <input type="submit" value="Se connecter">
     </form>
 </body>
-
 </html>
