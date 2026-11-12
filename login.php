@@ -2,8 +2,6 @@
 require_once 'include.php';
 require_once 'modeles/utilisateur.dao.php';
 
-
-
 $dao = new UtilisateurDao();
 $erreur = null;
 $flash = $_SESSION['flash'] ?? null;
@@ -18,35 +16,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!csrfValide('csrf_login')) {
         $erreur = 'Session expirée, veuillez réessayer.';
     } else {
-        $identifiant = trim($_POST['identifiant'] ?? '');
+        // On récupère le pseudo
+        $pseudo = trim($_POST['pseudo'] ?? $_POST['identifiant'] ?? '');
         $mdp = $_POST['password'] ?? '';
-        $u = $dao->trouverParIdentifiant($identifiant);
+        
+        $u = $dao->trouverParPseudo($pseudo); 
 
-        if ($u && password_verify($mdp, $u['mot_de_passe'])) {
+        if ($u && password_verify($mdp, $u['mdp'])) {
             $destination = $_SESSION['apres_login'] ?? 'accueil.php';
             if (!preg_match('/^[a-z_]+\.php$/', $destination)) {
                 $destination = 'accueil.php';
             }
             session_regenerate_id(true);
+            
+            // Création de la session avec les bonnes clés de la BD
             $_SESSION = [
                 'user_id'          => (int) $u['id_utilisateur'],
                 'pseudo'           => $u['pseudo'],
                 'prenom'           => $u['prenom'],
                 'nom'              => $u['nom'],
-                'email'            => $u['mail'],       // clé utilisée par newsletter.php
+                'email'            => $u['mail'],
                 'role'             => $u['role'],
-                'id_etablissement' => (int) $u['id_etablissement'],
+                'id_etablissement' => (int) $u['etablissement'], 
             ];
-            $dao->majConnexion($_SESSION['user_id']);
+            
+            // LIGNE COMMENTÉE POUR ÉVITER LE CRASH :
+            // $dao->majConnexion($_SESSION['user_id']); 
+            
             header('Location: ' . $destination);
             exit;
         }
+        
         $_SESSION['tentatives']++;
         if ($_SESSION['tentatives'] >= 5) {
             $_SESSION['blocage_jusqua'] = time() + 300;
             $_SESSION['tentatives'] = 0;
         }
-        $erreur = 'Identifiant ou mot de passe incorrect.';
+        $erreur = 'Pseudo ou mot de passe incorrect.';
     }
 }
 

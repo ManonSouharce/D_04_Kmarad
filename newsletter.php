@@ -25,11 +25,13 @@ if (($_GET['action'] ?? '') === 'desinscription' && !empty($_GET['token'])) {
     exit;
 }
 
-// ADAPTER : clé de session utilisée par login.php pour l'email universitaire je ne savais pas
-// TEMPORAIRE (test sans login parce qu'il est pas fini) : email factice si aucune session.
-// À remplacer plus tard par la redirection vers login.php que j'ai commenté ci-dessous :
-//   if (!$email) { header('Location: login.php'); exit; }
-$email = $_SESSION['email'] ?? 'test@univ-exemple.fr';
+// --- Vérification de la connexion ---
+// On s'assure que l'utilisateur est bien connecté et qu'il possède un email en session.
+if (empty($_SESSION['email'])) {
+    header('Location: login.php');
+    exit;
+}
+$email = $_SESSION['email'];
 
 // Jeton CSRF
 if (empty($_SESSION['csrf_newsletter'])) {
