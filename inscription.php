@@ -6,8 +6,8 @@ require_once 'modeles/newsletter.dao.php';
 
 $dao = new UtilisateurDao();
 $erreurs = [];
-// Suppression de 'identifiant' du tableau
-$v = ['mail' => '', 'nom' => '', 'prenom' => '', 'pseudo' => ''];
+$v = ['mail' => '', 'nom' => '', 'prenom' => '', 'pseudo' => '', 'role' => ''];
+$rolesAutorises = ['etudiant', 'personnel_administratif'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrfValide('csrf_inscription')) {
@@ -32,6 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!preg_match('/^[A-Za-z0-9_.-]{3,20}$/', $v['pseudo'])) {
             $erreurs[] = 'Pseudo : 3 à 20 caractères (lettres, chiffres, _ . -).';
         }
+        if (!in_array($v['role'], $rolesAutorises, true)) {
+            $erreurs[] = 'Veuillez sélectionner une fonction valide.';
+        }
         if (strlen($mdp) < 10) {
             $erreurs[] = 'Le mot de passe doit contenir au moins 10 caractères.';
         }
@@ -45,16 +48,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif ($dao->mailExiste($v['mail'])) {
                 $erreurs[] = 'Un compte existe déjà avec cette adresse e-mail.';
             } else {
-                // On passe l'ID de l'établissement trouvé
-                $v['etablissement'] = $etab['id_etablissement']; // Assure-toi que etablissement est la clé attendue par le DAO
+                $v['etablissement'] = $etab['id_etablissement'];
                 
                 if ($dao->creer($v, $mdp)) {
                     $flash = 'Compte créé. Vous pouvez maintenant vous connecter.';
 
                     if (!empty($_POST['newsletter'])) {
                         try {
-                            $fonction = array_key_exists('etudiant', Newsletter::FONCTIONS)
-                                ? 'etudiant' : (string) array_key_first(Newsletter::FONCTIONS);
+                            $fonction = array_key_exists($v['role'], Newsletter::FONCTIONS)
+                                ? $v['role'] : (string) array_key_first(Newsletter::FONCTIONS);
                             (new NewsletterDao())->inscrire(
                                 new Newsletter($v['mail'], mb_substr($v['prenom'] . ' ' . $v['nom'], 0, 100), $fonction)
                             );
@@ -73,8 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 echo $twig->render('inscription.html.twig', [
-    'valeurs' => $v,
-    'erreurs' => $erreurs,
-    'csrf'    => csrfToken('csrf_inscription'),
+    'valeurs'    => $v,
+    'erreurs'    => $erreurs,
+    'csrf'       => csrfToken('csrf_inscription'),
     'newsletter' => !empty($_POST['newsletter']),
 ]);

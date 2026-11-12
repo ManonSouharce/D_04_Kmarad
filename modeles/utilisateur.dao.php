@@ -79,14 +79,14 @@ class UtilisateurDao
         
         return $stmt->execute([
             'id_utilisateur' => $nouvelId,
-            'avatar'         => 'default.png', // Ou null si ta base l'exige
-            'etablissement'  => $d['etablissement'],
+            'avatar'         => 'default.png',
+            'etablissement'  => $d['etablissement'] ?? 1,
             'mail'           => strtolower($d['mail']),
             'mdp'            => password_hash($motDePasse, PASSWORD_DEFAULT),
             'nom'            => $d['nom'],
             'prenom'         => $d['prenom'],
             'pseudo'         => $d['pseudo'],
-            'role'           => 'etudiant',
+            'role'           => $d['role'],
             'solde_pieces'   => 0
         ]);
     }

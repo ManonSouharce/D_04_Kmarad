@@ -18,7 +18,13 @@
         Pseudo : <input type="text" name="pseudo" value="{{ valeurs.pseudo }}" maxlength="20" required><br>
         <small>Ne mets pas ton vrai nom : le pseudo garantit ton anonymat.</small>
     </p>
-    <p>Identifiant de connexion (universitaire) : <input type="text" name="identifiant" value="{{ valeurs.identifiant }}" maxlength="30" required autocomplete="username"></p>
+    <p>Fonction : 
+        <select name="role" required>
+            <option value="">-- Sélectionnez votre fonction --</option>
+            <option value="etudiant"{% if valeurs.role == 'etudiant' %} selected{% endif %}>Étudiant(e)</option>
+            <option value="personnel_administratif"{% if valeurs.role == 'personnel_administratif' %} selected{% endif %}>Personnel administratif</option>
+        </select>
+    </p>
     <p>Mot de passe (10 caractères min.) : <input type="password" name="password" minlength="10" required autocomplete="new-password"></p>
     <p>Confirmer le mot de passe : <input type="password" name="password2" minlength="10" required autocomplete="new-password"></p>
     <p>
