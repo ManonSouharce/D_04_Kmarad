@@ -1,0 +1,14 @@
+{% block PopUpConfirmationQuitSalon %}
+    <form action="actionQuitterSalon.php" method="POST" onsubmit="return confirm('Êtes-vous sûr de vouloir quitter ce salon ?');">
+        <input type="hidden" name="id_salon" value="{{ salon.id }}">
+        <input type="hidden" name="couleur_salon" value="{{ salon.couleur }}">
+
+        <button type="submit" class="btn_rouge_confirmation">
+            Quitter le salon
+        </button>
+        
+        <button type="button" class="btn btn-secondary" onclick="window.history.back();">
+            Annuler 
+        </button>
+    </form>
+{% endblock %}
