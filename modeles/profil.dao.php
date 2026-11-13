@@ -21,11 +21,16 @@ class ProfilDAO{
 
     private function hydrate(array $tableau): Profil{
         $profil = new Profil();
-        $profil->setId($tableau['id']);
+        $profil->setId($tableau['id_utilisateur']);
         $profil->setPseudo($tableau['pseudo']);
         $profil->setNom($tableau['nom']);
         $profil->setPrenom($tableau['prenom']);
-        $profil->setEmail($tableau['email']);
+        $profil->setEmail($tableau['mail']);
+        $profil->setSolde($tableau['solde_pieces']);
+        $profil->setEtablissement($tableau['etablissement']);
+        $profil->setRole($tableau['role']);
+        $profil->setMdp($tableau['mdp']);
+        $profil->setAvatar($tableau['avatar']);
         return $profil;
     }
 
@@ -40,7 +45,7 @@ class ProfilDAO{
 
     public function findAll(): array{
         //requete
-        $sql = "SELECT * FROM " . PREFIXE_TABLE ."PROFIL";
+        $sql = "SELECT * FROM " . PREFIXE_TABLE ."UTILISATEUR";
         $pdoStatement = $this->pdo->prepare($sql);
         $pdoStatement->execute();
         $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
@@ -51,7 +56,7 @@ class ProfilDAO{
 
     public function find(int $id): ?Profil{
         //requete
-        $sql = "SELECT * FROM " . PREFIXE_TABLE ."PROFIL WHERE id = :id";
+        $sql = "SELECT * FROM " . PREFIXE_TABLE ."UTILISATEUR WHERE id_utilisateur = :id";
         $pdoStatement = $this->pdo->prepare($sql);
         $pdoStatement->bindValue(':id', $id, PDO::PARAM_INT);
         $pdoStatement->execute();

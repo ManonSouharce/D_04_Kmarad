@@ -8,3 +8,5 @@ require_once 'config/constantes.php';
 require_once 'config/twig.php';
 
 require_once 'modeles/bd.class.php';
+require_once 'modeles/profil.class.php';
+require_once 'modeles/profil.dao.php';
