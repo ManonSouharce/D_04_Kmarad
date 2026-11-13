@@ -1,0 +1,36 @@
+{% extends 'base_template.html.twig' %}
+
+{% block title %}Traitement du signalement{% endblock %}
+
+{% block contenu %}
+    <h1>Signalement</h1>
+
+    {% if erreur %}
+        <p>{{ erreur }}</p>
+        <p><a href="signalements.php">Retour à la liste</a></p>
+    {% else %}
+        <table>
+            <tr>
+                <th>Message signalé</th>
+                <td>{{ signalement.contenu }}</td>
+            </tr>
+            <tr>
+                <th>Résumé de la conversation</th>
+                <td>
+                    <ul>
+                        {% for message in conversation %}
+                            <li>{{ message.pseudo }} : {{ message.contenu }}</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+            </tr>
+        </table>
+
+        <form method="POST" action="traiter_signalement.php?id={{ signalement.id_signalement }}">
+            <p>
+                <a href="signalement.php?id={{ signalement.id_signalement }}">Annuler</a>
+                <input type="submit" value="Bannir le message">
+            </p>
+        </form>
+    {% endif %}
+{% endblock %}
