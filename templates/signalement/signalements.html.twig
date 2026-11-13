@@ -1,0 +1,34 @@
+{% extends 'base_template.html.twig' %}
+
+{% block title %}Messages signalés{% endblock %}
+
+{% block contenu %}
+    <h1>Messages signalés</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Message signalé</th>
+                <th>Écrit par</th>
+                <th>Date du message</th>
+                <th>Signalé par</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for signalement in signalements %}
+                <tr>
+                    <td>{{ signalement.contenu }}</td>
+                    <td>{{ signalement.signale }}</td>
+                    <td>{{ signalement.date_publication|date('d/m/Y H:i', false) }}</td>
+                    <td>{{ signalement.signaleur }}</td>
+                    <td><a href="signalement.php?id={{ signalement.id_signalement }}">Voir</a></td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">Aucun signalement.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
