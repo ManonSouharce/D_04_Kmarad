@@ -26,16 +26,17 @@ class CosmetiqueDAO{
 
     public function find(?int $id): ?Cosmetique
     {
-        $sql="SELECT * FROM ".PREFIXE_TABLE."cosmetique WHERE id= :id";
+        $sql="SELECT * FROM ".PREFIXE_TABLE."COSMETIQUE WHERE id_cosmetique= :id";
         $pdoStatement = $this->pdo->prepare($sql);
-        $pdoStatement->execute(array("id"=>$id));
-        $pdoStatement->setFetchMode(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, 'Cosmetique');
-        $cosmetique = $pdoStatement->fetch();
+        $pdoStatement->execute(array(':id' => $id));
+        $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
+        $tableau = $pdoStatement->fetch();
+        $cosmetique = $this->hydrate($tableau);
         return $cosmetique;
     }
 
     public function findAll(){
-        $sql="SELECT * FROM ".PREFIXE_TABLE."cosmetique";
+        $sql="SELECT * FROM ".PREFIXE_TABLE."COSMETIQUE";
         $pdoStatement = $this->pdo->prepare($sql);
         $pdoStatement->execute();
         $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
@@ -44,12 +45,14 @@ class CosmetiqueDAO{
         return $cosmetiques;
     }
 
-        public function hydrate($tableauAssoc): ?Categorie
+        public function hydrate($tableauAssoc): ?Cosmetique
     {
-        $categorie = new Categorie();
-        $categorie->setId($tableauAssoc['id']);
-        $categorie->setLibelle($tableauAssoc['libelle']);
-        return $categorie;
+        $cosmetique = new Cosmetique();
+        $cosmetique->setId($tableauAssoc['id_cosmetique']);
+        $cosmetique->setNom($tableauAssoc['nom_cosmetique']);
+        $cosmetique->setPrix($tableauAssoc['prix_cosmetique']);
+        $cosmetique->setCategorie($tableauAssoc['categorie']);
+        return $cosmetique;
     }
 
     public function hydrateAll($tableau): ?array

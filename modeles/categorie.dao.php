@@ -29,19 +29,20 @@ class CategorieDao{
 
     public function find(?int $id): ?Categorie
     {
-        $sql="SELECT * FROM ".PREFIXE_TABLE."categorie WHERE id= :id";
+        $sql="SELECT * FROM ".PREFIXE_TABLE."CATEGORIE WHERE id_categorie= :id";
         $pdoStatement = $this->pdo->prepare($sql);
-        $pdoStatement->execute(array("id"=>$id));
-        $pdoStatement->setFetchMode(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, 'Categorie');
-        $categorie = $pdoStatement->fetch();
+        $pdoStatement->execute(array(':id' => $id));
+        $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
+        $tableau = $pdoStatement->fetch();
+        $categorie = $this->hydrate($tableau);
         return $categorie;
     }
 
     public function findAll(){
-        $sql="SELECT * FROM ".PREFIXE_TABLE."categorie";
+        $sql="SELECT * FROM ".PREFIXE_TABLE."CATEGORIE";
         $pdoStatement = $this->pdo->prepare($sql);
         $pdoStatement->execute();
-        $pdoStatement->setFetchMode(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, 'Categorie');
+        $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
         $categorie = $pdoStatement->fetchAll();
         return $categorie;
     }
@@ -50,7 +51,7 @@ class CategorieDao{
     public function hydrate($tableauAssoc): ?Categorie
     {
         $categorie = new Categorie();
-        $categorie->setId($tableauAssoc['id']);
+        $categorie->setId($tableauAssoc['id_categorie']);
         $categorie->setLibelle($tableauAssoc['libelle']);
         return $categorie;
     }

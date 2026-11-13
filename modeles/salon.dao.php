@@ -37,9 +37,10 @@ class salonDAO{
         $sql = "SELECT * FROM " . PREFIXE_TABLE . "SALON WHERE id_salon = :id";
         $pdoStatement = $this->pdo->prepare($sql);
         $pdoStatement->execute(array(':id' => $id));
-        $pdoStatement->setFetchMode(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, 'Salon');
+        $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
         $data = $pdoStatement->fetch();
-        return $this->hydrate($data);
+        $salon = $this->hydrate($data);
+        return $salon;
     }
 
     public function findAll(): array{

@@ -37,14 +37,11 @@ class SignalementDAO{
     public function find(int $id): ?Signalement{
         $sql = "SELECT * FROM " . PREFIXE_TABLE . "SIGNALEMENT WHERE id_signalement = :id";
         $pdoStatement = $this->pdo->prepare($sql);
-        $pdoStatement->bindValue(':id', $id, PDO::PARAM_INT);
-        $pdoStatement->execute();
+        $pdoStatement->execute(array(':id' => $id));
         $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
         $data = $pdoStatement->fetch();
-        if($data){
-            return $this->hydrate($data);
-        }
-        return null;
+        $signalement = $this->hydrate($data);
+        return $signalement;
     }
 
     public function findAll(): array{

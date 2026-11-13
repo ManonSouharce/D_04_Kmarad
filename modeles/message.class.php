@@ -3,12 +3,12 @@
 class Message{
 
     private int|null $id;
-    private DateTime|null $date;
+    private string|null $date;
     private int|null $expediteur;
     private int|null $salon;
     private string|null $contenu;
 
-    public function __construct(?int $id = null, ?DateTime $date = null, ?int $expediteur = null, ?int $salon = null, ?string $contenu = null){
+    public function __construct(?int $id = null, ?string $date = null, ?int $expediteur = null, ?int $salon = null, ?string $contenu = null){
         $this->id = $id;
         $this->date = $date;
         $this->expediteur = $expediteur;
@@ -24,11 +24,11 @@ class Message{
         $this->id = $id;
     }
 
-    public function getDate(): ?DateTime{
+    public function getDate(): ?string{
         return $this->date;
     }
 
-    public function setDate(?DateTime $date): void{
+    public function setDate(?string $date): void{
         $this->date = $date;
     }
 

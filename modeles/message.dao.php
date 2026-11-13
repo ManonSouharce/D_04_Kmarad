@@ -38,9 +38,10 @@ class MessageDAO {
         $sql = "SELECT * FROM " . PREFIXE_TABLE . "MESSAGE WHERE id_message = :id";
         $pdoStatement = $this->pdo->prepare($sql);
         $pdoStatement->execute(array(':id' => $id));
-        $pdoStatement->setFetchMode(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, 'Message');
+        $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
         $data = $pdoStatement->fetch();
-        return $this->hydrate($data);
+        $message = $this->hydrate($data);
+        return $message;
     }
 
     public function findAll(): array{
