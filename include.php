@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once 'vendor/autoload.php';
 
 //Ajout du fichier constantes qui permet de configurer le site

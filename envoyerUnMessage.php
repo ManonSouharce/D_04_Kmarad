@@ -1,22 +1,21 @@
 <?php
-require_once 'config/constantes.php';
+require_once 'include.php';
 try {
     $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8', DB_USER, DB_PASS);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (Exception $e) {
     die('Erreur de connexion à la base de données : ' . $e->getMessage());
 }
-
 // contenu du message
 $message = $_POST['contenuMessage'];
+$couleur = $_POST['couleur'];
 
 // identifiant de l'utilisateur qui envois le message
 // $id_user = $_SESSION['id_utilisateur'];
-$id_user = 1;
+$id_user = 2;
 
 // identifiant du salon courant
-// $id_salon = $_SESSION['id_salon'];
-$id_salon = 2;
+$id_salon = $_SESSION['id_salon'];
 
 // date de publication
 $date_publication = date('Y-m-d H:i:s');
@@ -35,9 +34,19 @@ $requete->execute([
     'id'         => $id_message,
     'date_publi' => $date_publication,
     'user'       => $id_user,
-    'salon'      => $id_salon,
+    'salon'      => $id_salon,  
     'texte'      => $message
 ]);
 
-header("Location: salonExemplaire.php");
-exit();
+$_SESSION['id_salon'] = $id_salon;
+
+if ($couleur === 'Rouge') {
+    header("Location: salonRouge.php?id_salon=$_SESSION[id_salon]");
+    exit();
+} elseif ($couleur === 'Jaune') {
+    header("Location: salonJaune.php");
+    exit();
+} else {
+    header("Location: salonVert.php");
+    exit();
+}
