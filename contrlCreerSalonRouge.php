@@ -1,6 +1,6 @@
 <?php
 require_once 'include.php'; 
-require_once __DIR__ . '/quitterSalon.php';
+require_once __DIR__ . '/creerSalonRouge.php';
 /**
  * Crée un salon rouge en BDD, y inscrit automatiquement le créateur,
  * et retourne l'ID du salon nouvellement créé (ou null en cas d'erreur).
@@ -56,7 +56,7 @@ function creerNouveauSalonRouge(string $question, int $idCreateur): ?int
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        return null;
+        die("Erreur SQL : " . $e->getMessage());
     }
 }
 
