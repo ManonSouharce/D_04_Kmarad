@@ -5,9 +5,9 @@ class Cosmetique{
     private int|null $id;
     private string|null $nom;
     private int|null $prix;
-    private Categorie|null $categorie;
+    private int|null $categorie;
 
-    public function __construct(?int $id = null, ?string $nom = null, ?int $prix = null, ?Categorie $categorie = null){
+    public function __construct(?int $id = null, ?string $nom = null, ?int $prix = null, ?int $categorie = null){
         $this->id = $id;
         $this->nom = $nom;
         $this->prix = $prix;
@@ -38,15 +38,13 @@ class Cosmetique{
         $this->prix = $prix;
     }
 
-    public function getCategorie(): ?Categorie{
+    public function getCategorie(): ?int{
         return $this->categorie;
     }
 
-    public function setCategorie(?Categorie $categorie): void{
+    public function setCategorie(?int $categorie): void{
         $this->categorie = $categorie;
     }
 
 
 }
-
-?>

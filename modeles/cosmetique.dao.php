@@ -19,7 +19,7 @@ class CosmetiqueDAO{
      * Set the value of pdo
      *
      */ 
-    public function setPdo($pdo): void
+    public function setPdo(PDO $pdo): void
     {
         $this->pdo = $pdo;
     }

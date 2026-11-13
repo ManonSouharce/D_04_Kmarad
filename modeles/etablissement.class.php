@@ -11,8 +11,6 @@ class Etablissement
     }
 
     
-
-
     public function getId(): int|null {
         return $this->id;
     }

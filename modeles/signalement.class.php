@@ -3,12 +3,12 @@
 class Signalement{
 
     private int|null $id;
-    private Profil|null $signaleur;
-    private Profil|null $signale;
-    private Message|null $message;
+    private int|null $signaleur;
+    private int|null $signale;
+    private int|null $message;
     private string|null $contenu_du_signalement;
 
-    public function __construct(?int $id = null, ?Profil $signaleur = null, ?Profil $signale = null, ?Message $message = null, ?string $contenu_du_signalement = null){
+    public function __construct(?int $id = null, ?int $signaleur = null, ?int $signale = null, ?int $message = null, ?string $contenu_du_signalement = null){
         $this->id = $id;
         $this->signaleur = $signaleur;
         $this->signale = $signale;
@@ -24,27 +24,27 @@ class Signalement{
         $this->id = $id;
     }
 
-    public function getSignaleur(): ?Profil{
+    public function getSignaleur(): ?int{
         return $this->signaleur;
     }
 
-    public function setSignaleur(?Profil $signaleur): void{
+    public function setSignaleur(?int $signaleur): void{
         $this->signaleur = $signaleur;
     }
 
-    public function getSignale(): ?Profil{
+    public function getSignale(): ?int{
         return $this->signale;
     }
 
-    public function setSignale(?Profil $signale): void{
+    public function setSignale(?int $signale): void{
         $this->signale = $signale;
     }
 
-    public function getMessage(): ?Message{
+    public function getMessage(): ?int{
         return $this->message;
     }
 
-    public function setMessage(?Message $message): void{
+    public function setMessage(?int $message): void{
         $this->message = $message;
     }
 

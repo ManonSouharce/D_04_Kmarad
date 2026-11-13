@@ -4,11 +4,11 @@ class Message{
 
     private int|null $id;
     private DateTime|null $date;
-    private Profil|null $expediteur;
-    private Salon|null $salon;
+    private int|null $expediteur;
+    private int|null $salon;
     private string|null $contenu;
 
-    public function __construct(?int $id = null, ?DateTime $date = null, ?Profil $expediteur = null, ?Salon $salon = null, ?string $contenu = null){
+    public function __construct(?int $id = null, ?DateTime $date = null, ?int $expediteur = null, ?int $salon = null, ?string $contenu = null){
         $this->id = $id;
         $this->date = $date;
         $this->expediteur = $expediteur;
@@ -32,19 +32,19 @@ class Message{
         $this->date = $date;
     }
 
-    public function getExpediteur(): ?Profil{
+    public function getExpediteur(): ?int{
         return $this->expediteur;
     }
 
-    public function setExpediteur(?Profil $expediteur): void{
+    public function setExpediteur(?int $expediteur): void{
         $this->expediteur = $expediteur;
     }
 
-    public function getSalon(): ?Salon{
+    public function getSalon(): ?int{
         return $this->salon;
     }
 
-    public function setSalon(?Salon $salon): void{
+    public function setSalon(?int $salon): void{
         $this->salon = $salon;
     }
 

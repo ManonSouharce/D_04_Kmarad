@@ -58,15 +58,10 @@ class ProfilDAO{
         //requete
         $sql = "SELECT * FROM " . PREFIXE_TABLE ."UTILISATEUR WHERE id_utilisateur = :id";
         $pdoStatement = $this->pdo->prepare($sql);
-        $pdoStatement->bindValue(':id', $id, PDO::PARAM_INT);
-        $pdoStatement->execute();
-        $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
+        $pdoStatement->execute(array(':id' => $id));
+        $pdoStatement->setFetchMode(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, 'Profil');
         $tableau = $pdoStatement->fetch();
-        if($tableau){
-            return $this->hydrate($tableau);
-        }else{
-            return null;
-        }
+        return $this->hydrate($tableau);
     }
 
 }

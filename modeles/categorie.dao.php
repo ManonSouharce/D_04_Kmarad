@@ -46,24 +46,6 @@ class CategorieDao{
         return $categorie;
     }
 
-    public function findAssoc(?int $id): ?array
-    {
-        $sql="SELECT * FROM ".PREFIXE_TABLE."categorie WHERE id= :id";
-        $pdoStatement = $this->pdo->prepare($sql);
-        $pdoStatement->execute(array("id"=>$id));
-        $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
-        $categorie = $pdoStatement->fetch();
-        return $categorie;
-    }
-
-    public function findAllAssoc(){
-        $sql="SELECT * FROM ".PREFIXE_TABLE."categorie";
-        $pdoStatement = $this->pdo->prepare($sql);
-        $pdoStatement->execute();
-        $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
-        $categorie = $pdoStatement->fetchAll();
-        return $categorie;
-    }
 
     public function hydrate($tableauAssoc): ?Categorie
     {

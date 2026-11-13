@@ -78,10 +78,7 @@ class Profil{
         return $this->etablissement;
     }
 
-
-
-
-
+    
     public function getRole(): string|null {
         return $this->role;
     }
