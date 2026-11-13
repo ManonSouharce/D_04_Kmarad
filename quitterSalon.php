@@ -6,7 +6,7 @@ function getSalonParId(int $idSalon): ?array
 {
     global $pdo; // $pdo dans include.php dans le contrôleur :contrlQuitterSalon.php
 
-    $requeteSalon = $pdo->prepare('SELECT * FROM salon WHERE id = :id');
+    $requeteSalon = $pdo->prepare('SELECT * FROM SALON WHERE id = :id');
     $requeteSalon->execute(['id' => $idSalon]);
     $salon = $requeteSalon  ->fetch();
 

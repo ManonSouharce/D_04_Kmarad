@@ -1,6 +1,7 @@
 <?php 
-require_once '/include.php';
-require_once '/QuitterSalon.php'; // c'est là ou les fonctions bizzares sont définies...
+
+require_once __DIR__ . '/include.php';
+require_once __DIR__ . '/modeles/quitterSalon.php'; // Adapte le sous-dossier si quitterSalon.php est dans modeles/
 
 session_start();
 
