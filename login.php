@@ -1,41 +1,63 @@
 <?php
-session_start();
+require_once 'include.php';
+require_once 'modeles/utilisateur.dao.php';
 
-if (isset($_POST['login']) && isset($_POST['password'])) {
-    if ($_POST['login'] === 'root' && $_POST['password'] === 'root') {
+$dao = new UtilisateurDao();
+$erreur = null;
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
 
-        $_SESSION['auth'] = true;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $_SESSION['tentatives'] = $_SESSION['tentatives'] ?? 0;
+    $_SESSION['blocage_jusqua'] = $_SESSION['blocage_jusqua'] ?? 0;
 
-        $_SESSION['user'] = 'Administrateur';
-
-        exit();
+    if (time() < $_SESSION['blocage_jusqua']) {
+        $erreur = 'Trop de tentatives. Réessayez dans quelques minutes.';
+    } elseif (!csrfValide('csrf_login')) {
+        $erreur = 'Session expirée, veuillez réessayer.';
     } else {
-        $erreur = "Identifiants incorrects";
+        // On récupère le pseudo
+        $pseudo = trim($_POST['pseudo'] ?? $_POST['identifiant'] ?? '');
+        $mdp = $_POST['password'] ?? '';
+        
+        $u = $dao->trouverParPseudo($pseudo); 
+
+        if ($u && password_verify($mdp, $u['mdp'])) {
+            $destination = $_SESSION['apres_login'] ?? 'accueil.php';
+            if (!preg_match('/^[a-z_]+\.php$/', $destination)) {
+                $destination = 'accueil.php';
+            }
+            session_regenerate_id(true);
+            
+            // Création de la session avec les bonnes clés de la BD
+            $_SESSION = [
+                'user_id'          => (int) $u['id_utilisateur'],
+                'pseudo'           => $u['pseudo'],
+                'prenom'           => $u['prenom'],
+                'nom'              => $u['nom'],
+                'email'            => $u['mail'],
+                'role'             => $u['role'],
+                'id_etablissement' => (int) $u['etablissement'], 
+            ];
+            
+            // LIGNE COMMENTÉE POUR ÉVITER LE CRASH :
+            // $dao->majConnexion($_SESSION['user_id']); 
+            
+            header('Location: ' . $destination);
+            exit;
+        }
+        
+        $_SESSION['tentatives']++;
+        if ($_SESSION['tentatives'] >= 5) {
+            $_SESSION['blocage_jusqua'] = time() + 300;
+            $_SESSION['tentatives'] = 0;
+        }
+        $erreur = 'Pseudo ou mot de passe incorrect.';
     }
 }
 
-?>
-<!DOCTYPE html>
-<html lang="fr">
-
-<head>
-    <link rel="stylesheet" href="style.css">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login.php</title>
-</head>
-
-<body>
-    <h1>Connexion</h1>
-    <form method="POST" action="login.php" style="text-align: center;">
-        <p>
-            Identifiant : <input type="text" id="login" name="login" required>
-        </p>
-        <p>
-            Mot de passe : <input type="password" id="password" name="password" required>
-        </p>
-        <input type="submit" value="Se connecter">
-    </form>
-</body>
-
-</html>
+echo $twig->render('login.html.twig', [
+    'erreur' => $erreur,
+    'flash'  => $flash,
+    'csrf'   => csrfToken('csrf_login'),
+]);
