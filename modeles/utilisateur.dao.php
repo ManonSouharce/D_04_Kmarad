@@ -19,6 +19,22 @@ class UtilisateurDao
         return $user ?: null;
     }
 
+    public function trouverParEmail(string $mail): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM UTILISATEUR WHERE mail = :mail LIMIT 1');
+        $stmt->execute(['mail' => strtolower(trim($mail))]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $user ?: null;
+    }
+
+    public function trouverParId(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM UTILISATEUR WHERE id_utilisateur = :id LIMIT 1');
+        $stmt->execute(['id' => $id]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $user ?: null;
+    }
+
     public function pseudoExiste(string $pseudo): bool
     {
         return $this->trouverParPseudo($pseudo) !== null;
@@ -37,12 +53,10 @@ class UtilisateurDao
         $domaine = strtolower(substr(strrchr($mail, '@'), 1));
         
         // On interroge la table ETABLISSEMENT
-        // (Assure-toi que ta table ETABLISSEMENT possède bien des colonnes comme domaine_mail et id_etablissement)
         $stmt = $this->pdo->query('SELECT * FROM ETABLISSEMENT');
         $etablissements = $stmt->fetchAll();
 
         foreach ($etablissements as $e) {
-            // Si la colonne s'appelle autrement dans ta BD, remplace 'domaine_mail' par le vrai nom
             if (isset($e['domaine_mail'])) { 
                 $d = strtolower($e['domaine_mail']);
                 if ($domaine === $d || substr($domaine, -(strlen($d) + 1)) === '.' . $d) {
@@ -51,9 +65,9 @@ class UtilisateurDao
             }
         }
         
-        // Solution de secours si la table ETABLISSEMENT est vide pour le moment
+        // si la table ETABLISSEMENT est vide pour le moment
         if ($domaine === 'univ-pau.fr' || $domaine === 'etud.univ-pau.fr') {
-             return ['id_etablissement' => 1, 'nom' => 'UPPA'];
+            return ['id_etablissement' => 1, 'nom' => 'UPPA'];
         }
 
         return null;
@@ -65,7 +79,7 @@ class UtilisateurDao
             return false;
         }
 
-        // 1. Calcul manuel du nouvel identifiant (car pas d'AUTO_INCREMENT dans la BD)
+        // Calcul manuel du nouvel identifiant (car pas d'AUTO_INCREMENT dans la BD)
         $stmtMaxId = $this->pdo->query('SELECT MAX(id_utilisateur) FROM UTILISATEUR');
         $maxId = $stmtMaxId->fetchColumn();
         $nouvelId = $maxId ? (int) $maxId + 1 : 1;
@@ -88,6 +102,15 @@ class UtilisateurDao
             'pseudo'         => $d['pseudo'],
             'role'           => $d['role'],
             'solde_pieces'   => 0
+        ]);
+    }
+
+    public function modifierMotDePasse(int $id, string $nouveauMdp): bool
+    {
+        $stmt = $this->pdo->prepare('UPDATE UTILISATEUR SET mdp = :mdp WHERE id_utilisateur = :id');
+        return $stmt->execute([
+            'mdp' => password_hash($nouveauMdp, PASSWORD_DEFAULT),
+            'id'  => $id
         ]);
     }
 

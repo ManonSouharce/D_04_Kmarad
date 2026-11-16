@@ -23,9 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $u = $dao->trouverParPseudo($pseudo); 
 
         if ($u && password_verify($mdp, $u['mdp'])) {
-            $destination = $_SESSION['apres_login'] ?? 'accueil.php';
+            $destination = $_SESSION['apres_login'] ?? 'salonVert.php';
             if (!preg_match('/^[a-z_]+\.php$/', $destination)) {
-                $destination = 'accueil.php';
+                $destination = 'salonVert.php';
             }
             session_regenerate_id(true);
             

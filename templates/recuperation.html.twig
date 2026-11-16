@@ -1,0 +1,25 @@
+{% extends 'base_template.html.twig' %}
+
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Récupération</title> {% endblock %}
+
+
+{% block content %}
+<h1>Récupération de compte</h1>
+
+{% if message %}
+    <p style="color: green; text-align: center;"><strong>{{ message }}</strong></p>
+{% endif %}
+
+{% if erreur %}
+    <p style="color: red; text-align: center;"><strong>{{ erreur }}</strong></p>
+{% endif %}
+
+<form method="POST" action="recuperation.php" style="text-align: center;">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p>Entrez votre adresse e-mail universitaire pour recevoir votre pseudo et un lien de réinitialisation :</p>
+    <p>E-mail universitaire : <input type="email" name="mail" required autocomplete="email"></p>
+    <input type="submit" value="Envoyer">
+</form>
+
+<p style="text-align: center;"><a href="login.php">Retour à la connexion</a></p>
+{% endblock %}
