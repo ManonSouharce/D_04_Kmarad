@@ -15,6 +15,7 @@
         {% if session.pseudo %} {# ou session.identifiant selon ce que tu as choisi #}
         <div class="user-menu">
         <span>Connecté en tant que <strong>{{ session.pseudo }}</strong></span>
+        <span>Solde : {{ session.solde_pieces }}</span>
         <a href="logout.php" class="btn-logout">Se déconnecter</a>
     </div>
 {% endif %}
