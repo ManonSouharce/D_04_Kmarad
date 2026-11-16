@@ -38,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'email'            => $u['mail'],
                 'role'             => $u['role'],
                 'id_etablissement' => (int) $u['etablissement'], 
+                'id_salon' => null, 
             ];
             
             // LIGNE COMMENTÉE POUR ÉVITER LE CRASH :
