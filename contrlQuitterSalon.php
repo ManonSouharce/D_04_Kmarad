@@ -52,3 +52,4 @@ desinscrireEtudiantDuSalon($idUtilisateur, $idSalon);
 header('Location: accueil.php');
 exit();
 
+// j'ai inversé les nom des deux fichiers controleur et normal ... il faudra penser à corriger ça ! 
