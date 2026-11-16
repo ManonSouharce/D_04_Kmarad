@@ -1,5 +1,18 @@
 <?php
 require_once 'include.php';
+
+if (isset($_POST['satisfait']) && isset($_SESSION['user_id'])) {
+    $stmt = $pdo->prepare('UPDATE UTILISATEUR SET solde_pieces = solde_pieces + 5 WHERE id_utilisateur = :id');
+    $stmt->execute(['id' => $_SESSION['user_id']]);
+
+    $stmt = $pdo->prepare('SELECT solde_pieces FROM UTILISATEUR WHERE id_utilisateur = :id');
+    $stmt->execute(['id' => $_SESSION['user_id']]);
+    $_SESSION['solde_pieces'] = (int) $stmt->fetchColumn();
+
+    header('Location: salonVert.php');
+    exit;
+}
+
 echo $twig->render('accueil.html.twig');
 //$id_user = $_SESSION['id_utilisateur'];
 $id_user = 1;

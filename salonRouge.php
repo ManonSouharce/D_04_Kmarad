@@ -1,10 +1,11 @@
 <?php
 require_once 'include.php';
-echo $twig->render('accueil.html.twig');
-//$id_user = $_SESSION['id_utilisateur'];
-$id_user = 2;
 
-$_SESSION['id_salon'] = $_GET['id_salon'];
+$_SESSION['id_salon'] = isset($_GET['id_salon']) ? (int) $_GET['id_salon'] : 1;
+
+
+echo $twig->render('accueil.html.twig');
+$id_user = $_SESSION['user_id'];
 
 try {
     $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8', DB_USER, DB_PASS);
@@ -49,9 +50,11 @@ if (count($liste_messages) > 0) {
     <input type="hidden" name="couleur" value="Rouge">
     <button type="submit" name="boutonEnvoyer">Envoyer</button>
 </form>
-<form method="POST" action="creeSalonRouge.php">
+<form method="POST" action="SalonVert.php">
     <button type="submit" name="effacerSalonRouge">Quitter le salon</button>
+    <button type="submit" name="satisfait">Satisfait de la réponse</button>
 </form>
 
 
-<br><br>
+
+<br><br> 
