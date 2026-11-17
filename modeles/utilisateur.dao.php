@@ -6,7 +6,6 @@ class UtilisateurDao
 
     public function __construct()
     {
-        // On récupère la connexion PDO créée dans include.php
         global $pdo;
         $this->pdo = $pdo;
     }
@@ -15,7 +14,7 @@ class UtilisateurDao
     {
         $stmt = $this->pdo->prepare('SELECT * FROM UTILISATEUR WHERE pseudo = :pseudo LIMIT 1');
         $stmt->execute(['pseudo' => $pseudo]);
-        $user = $stmt->fetch();
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
         return $user ?: null;
     }
 
@@ -43,29 +42,26 @@ class UtilisateurDao
     public function mailExiste(string $mail): bool
     {
         $stmt = $this->pdo->prepare('SELECT id_utilisateur FROM UTILISATEUR WHERE mail = :mail LIMIT 1');
-        $stmt->execute(['mail' => strtolower($mail)]);
+        $stmt->execute(['mail' => strtolower(trim($mail))]);
         return (bool) $stmt->fetch();
     }
 
     public function trouverEtablissementParMail(string $mail): ?array
     {
-        // On récupère le domaine du mail (ex: univ-pau.fr)
         $domaine = strtolower(substr(strrchr($mail, '@'), 1));
-        
-        // On interroge la table ETABLISSEMENT
+
         $stmt = $this->pdo->query('SELECT * FROM ETABLISSEMENT');
-        $etablissements = $stmt->fetchAll();
+        $etablissements = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($etablissements as $e) {
-            if (isset($e['domaine_mail'])) { 
+            if (isset($e['domaine_mail'])) {
                 $d = strtolower($e['domaine_mail']);
                 if ($domaine === $d || substr($domaine, -(strlen($d) + 1)) === '.' . $d) {
                     return $e;
                 }
             }
         }
-        
-        // si la table ETABLISSEMENT est vide pour le moment
+
         if ($domaine === 'univ-pau.fr' || $domaine === 'etud.univ-pau.fr') {
             return ['id_etablissement' => 1, 'nom' => 'UPPA'];
         }
@@ -79,7 +75,6 @@ class UtilisateurDao
             return false;
         }
 
-        // Calcul manuel du nouvel identifiant (car pas d'AUTO_INCREMENT dans la BD)
         $stmtMaxId = $this->pdo->query('SELECT MAX(id_utilisateur) FROM UTILISATEUR');
         $maxId = $stmtMaxId->fetchColumn();
         $nouvelId = $maxId ? (int) $maxId + 1 : 1;
@@ -90,12 +85,12 @@ class UtilisateurDao
                 (:id_utilisateur, :avatar, :etablissement, :mail, :mdp, :nom, :prenom, :pseudo, :role, :solde_pieces)";
 
         $stmt = $this->pdo->prepare($sql);
-        
+
         return $stmt->execute([
             'id_utilisateur' => $nouvelId,
             'avatar'         => 'default.png',
             'etablissement'  => $d['etablissement'] ?? 1,
-            'mail'           => strtolower($d['mail']),
+            'mail'           => strtolower(trim($d['mail'])),
             'mdp'            => password_hash($motDePasse, PASSWORD_DEFAULT),
             'nom'            => $d['nom'],
             'prenom'         => $d['prenom'],
