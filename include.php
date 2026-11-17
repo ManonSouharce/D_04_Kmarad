@@ -7,6 +7,8 @@ require_once 'config/constantes.php';
 require_once 'config/twig.php';
 
 
+require_once 'config/twig.php';
+
 // Création de la connexion PDO à la base de données
 try {
     $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USER, DB_PASS, [

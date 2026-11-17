@@ -1,22 +1,19 @@
 <?php
 require_once 'include.php';
-echo $twig->render('accueil.html.twig');
-//$id_user = $_SESSION['id_utilisateur'];
-$id_user = 2;
 
-$_SESSION['id_salon'] = $_GET['id_salon'];
+require_once 'accueil.php';
 
-try {
-    $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8', DB_USER, DB_PASS);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (Exception $e) {
-    die('Erreur de connexion à la base de données : ' . $e->getMessage());
-}
+echo $twig->render('accueil.html.twig', [
+    'salons' => $salons
+]);
 
-$messages = $pdo->prepare("SELECT * FROM MESSAGE WHERE salon = :salon;");
-$messages->execute(['salon' => $_SESSION['id_salon'],]);
-$liste_messages = $messages->fetchAll();
+$id_user = $_SESSION['user_id'] ?? null;
+//$id_user = 2;
 
+//$_SESSION['id_salon'] = $_GET['id_salon']; 
+
+
+$messages = $pdo->prepare("SELECT * FROM MESSAGE JOIN UTILISATEUR U ON MESSAGE.utilisateur = U.id_utilisateur WHERE salon = :salon;");
 $messages->execute(['salon' => $_SESSION['id_salon'],]);
 $liste_messages = $messages->fetchAll();
 
@@ -27,14 +24,14 @@ if (count($liste_messages) > 0) {
             echo "<p style='color: blue;'>";
             $heure = date('H:i', strtotime($msg['date_publication']));
             echo "<small>[" . $heure . "]</small> ";
-            echo "<strong>Utilisateur " . htmlspecialchars($msg['utilisateur']) . " :</strong> ";
+            echo "<strong>" . htmlspecialchars($msg['pseudo']) . " :</strong> ";
             echo (htmlspecialchars($msg['contenu']));
             echo "</p>";
         } else {
             echo "<p style='color: green;'>";
             $heure = date('H:i', strtotime($msg['date_publication']));
             echo "<small>[" . $heure . "]</small> ";
-            echo "<strong>Utilisateur " . htmlspecialchars($msg['utilisateur']) . " :</strong> ";
+            echo "<strong>" . htmlspecialchars($msg['pseudo']) . " :</strong> ";
             echo (htmlspecialchars($msg['contenu']));
             echo "</p>";
         }
