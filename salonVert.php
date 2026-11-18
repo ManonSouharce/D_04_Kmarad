@@ -22,9 +22,17 @@ try {
         } catch (Exception $e) {
             die('Erreur de connexion à la base de données : ' . $e->getMessage());
         }
+require_once 'accueil.php';
 
-        $messages = $pdo->query("SELECT * FROM MESSAGE WHERE salon = 2;");
-        $liste_messages = $messages->fetchAll();
+echo $twig->render('accueil.html.twig', [
+    'salons' => $salons
+]);
+
+
+
+        $messages = $pdo->prepare("SELECT * FROM MESSAGE JOIN UTILISATEUR U ON MESSAGE.utilisateur = U.id_utilisateur WHERE salon = :salon;");
+$messages->execute(['salon' => $_SESSION['id_salon'],]);
+$liste_messages = $messages->fetchAll();
 
         if (count($liste_messages) > 0) {
             foreach ($liste_messages as $msg) {
@@ -33,14 +41,14 @@ try {
                     echo "<p style='color: blue;'>";
                     $heure = date('H:i', strtotime($msg['date_publication']));
                 echo "<small>[" . $heure . "]</small> ";
-                echo "<strong>Utilisateur " . htmlspecialchars($msg['utilisateur']) . " :</strong> ";
+                echo "<strong>" . htmlspecialchars($msg['pseudo']) . " :</strong> ";
                 echo (htmlspecialchars($msg['contenu']));
                 echo "</p>";
                 } else {
                     echo "<p style='color: green;'>";
                     $heure = date('H:i', strtotime($msg['date_publication']));
                 echo "<small>[" . $heure . "]</small> ";
-                echo "<strong>Utilisateur " . htmlspecialchars($msg['utilisateur']) . " :</strong> ";
+                echo "<strong>" . htmlspecialchars($msg['pseudo']) . " :</strong> ";
                 echo (htmlspecialchars($msg['contenu']));
                 echo "</p>";
                 }

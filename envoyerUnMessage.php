@@ -11,8 +11,8 @@ $message = $_POST['contenuMessage'];
 $couleur = $_POST['couleur'];
 
 // identifiant de l'utilisateur qui envois le message
-// $id_user = $_SESSION['id_utilisateur'];
-$id_user = 2;
+$id_user = $_SESSION['user_id'] ?? null;
+//$id_user = 2;
 
 // identifiant du salon courant
 $id_salon = $_SESSION['id_salon'];
