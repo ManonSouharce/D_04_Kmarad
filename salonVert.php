@@ -13,7 +13,6 @@ if (isset($_POST['satisfait']) && isset($_SESSION['user_id'])) {
     exit;
 }
 
-echo $twig->render('accueil.html.twig');
 //$id_user = $_SESSION['id_utilisateur'];
 $id_user = 1;
 try {
