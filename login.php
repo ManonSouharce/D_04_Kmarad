@@ -53,6 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'nom'              => $u['nom'],
                 'email'            => $u['mail'],
                 'role'             => $u['role'],
+                'id_etablissement' => (int) $u['etablissement'],
+                'solde_pieces'     => (int) $u['solde_pieces'], 
                 'id_etablissement' => $idEtablissement,
                 'id_salon_vert'    => $idSalonVert,
                 'id_salon'         => $idSalonVert,
