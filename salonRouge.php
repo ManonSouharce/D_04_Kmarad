@@ -4,7 +4,7 @@ require_once 'include.php';
 $_SESSION['id_salon'] = isset($_GET['id_salon']) ? (int) $_GET['id_salon'] : 1;
 
 
-echo $twig->render('accueil.html.twig');
+// echo $twig->render('accueil.html.twig');
 $id_user = $_SESSION['user_id'];
 require_once 'accueil.php';
 

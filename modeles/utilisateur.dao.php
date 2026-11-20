@@ -62,7 +62,7 @@ class UtilisateurDao
             }
         }
 
-        if ($domaine === 'univ-pau.fr' || $domaine === 'etud.univ-pau.fr') {
+        if ($domaine === 'univ-pau.fr' || $domaine === 'etud.univ-pau.fr' || $domaine === 'iutbayonne.univ-pau.fr') {
             return ['id_etablissement' => 1, 'nom' => 'UPPA'];
         }
 
