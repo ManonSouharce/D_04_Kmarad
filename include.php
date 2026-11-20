@@ -23,3 +23,5 @@ require_once 'auth.php';
 $twig->addGlobal('app_connecte', estConnecte());
 $twig->addGlobal('app_prenom', $_SESSION['prenom'] ?? '');
 $twig->addGlobal('session', $_SESSION);
+// Jeton CSRF du bouton de déconnexion (utilisé dans base_template et profil)
+$twig->addGlobal('csrf_logout', estConnecte() ? csrfToken('csrf_logout') : '');

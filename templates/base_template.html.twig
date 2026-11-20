@@ -14,8 +14,11 @@
         <img src="./images/logoPetit.png" width="100" height="100" alt="Logo de l application version petite version petite">
         {% if session.pseudo %} {# ou session.identifiant selon ce que tu as choisi #}
         <div class="user-menu">
-        <span>Connecté en tant que <strong>{{ session.pseudo }}</strong></span>
-        <a href="logout.php" class="btn-logout">Se déconnecter</a>
+        <span>Connecté en tant que <a href="profil.php"><strong>{{ session.pseudo }}</strong></a></span>
+        <form method="POST" action="logout.php" style="display:inline;">
+            <input type="hidden" name="csrf" value="{{ csrf_logout }}">
+            <button type="submit" class="btn-logout">Se déconnecter</button>
+        </form>
     </div>
 {% endif %}
     </header>
