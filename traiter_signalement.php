@@ -1,6 +1,5 @@
 <?php
-// M21 : page de traitement d'un signalement (bannir le message)
-// Utilisation : traiter_signalement.php?id=3
+
 session_start();
 require_once 'include.php';
 require_once 'config/pdo_signalement.php';
@@ -28,7 +27,7 @@ if (!$signalement) {
     exit();
 }
 
-// Clic sur "Bannir le message" : on supprime les signalements du message, puis le message
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $pdo->beginTransaction();
 
@@ -44,7 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit();
 }
 
-// Résumé de la conversation : les 5 derniers messages du salon, jusqu'au message signalé
 $sql = "SELECT M.contenu, U.pseudo
         FROM MESSAGE M
         INNER JOIN UTILISATEUR U ON M.utilisateur = U.id_utilisateur

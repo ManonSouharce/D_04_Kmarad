@@ -6,7 +6,6 @@ class UtilisateurDao
 
     public function __construct()
     {
-        // On récupère la connexion PDO créée dans include.php
         global $pdo;
         $this->pdo = $pdo;
     }
@@ -15,7 +14,23 @@ class UtilisateurDao
     {
         $stmt = $this->pdo->prepare('SELECT * FROM UTILISATEUR WHERE pseudo = :pseudo LIMIT 1');
         $stmt->execute(['pseudo' => $pseudo]);
-        $user = $stmt->fetch();
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $user ?: null;
+    }
+
+    public function trouverParEmail(string $mail): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM UTILISATEUR WHERE mail = :mail LIMIT 1');
+        $stmt->execute(['mail' => strtolower(trim($mail))]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $user ?: null;
+    }
+
+    public function trouverParId(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM UTILISATEUR WHERE id_utilisateur = :id LIMIT 1');
+        $stmt->execute(['id' => $id]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
         return $user ?: null;
     }
 
@@ -27,33 +42,28 @@ class UtilisateurDao
     public function mailExiste(string $mail): bool
     {
         $stmt = $this->pdo->prepare('SELECT id_utilisateur FROM UTILISATEUR WHERE mail = :mail LIMIT 1');
-        $stmt->execute(['mail' => strtolower($mail)]);
+        $stmt->execute(['mail' => strtolower(trim($mail))]);
         return (bool) $stmt->fetch();
     }
 
     public function trouverEtablissementParMail(string $mail): ?array
     {
-        // On récupère le domaine du mail (ex: univ-pau.fr)
         $domaine = strtolower(substr(strrchr($mail, '@'), 1));
-        
-        // On interroge la table ETABLISSEMENT
-        // (Assure-toi que ta table ETABLISSEMENT possède bien des colonnes comme domaine_mail et id_etablissement)
+
         $stmt = $this->pdo->query('SELECT * FROM ETABLISSEMENT');
-        $etablissements = $stmt->fetchAll();
+        $etablissements = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         foreach ($etablissements as $e) {
-            // Si la colonne s'appelle autrement dans ta BD, remplace 'domaine_mail' par le vrai nom
-            if (isset($e['domaine_mail'])) { 
+            if (isset($e['domaine_mail'])) {
                 $d = strtolower($e['domaine_mail']);
                 if ($domaine === $d || substr($domaine, -(strlen($d) + 1)) === '.' . $d) {
                     return $e;
                 }
             }
         }
-        
-        // Solution de secours si la table ETABLISSEMENT est vide pour le moment
+
         if ($domaine === 'univ-pau.fr' || $domaine === 'etud.univ-pau.fr') {
-             return ['id_etablissement' => 1, 'nom' => 'UPPA'];
+            return ['id_etablissement' => 1, 'nom' => 'UPPA'];
         }
 
         return null;
@@ -65,7 +75,6 @@ class UtilisateurDao
             return false;
         }
 
-        // 1. Calcul manuel du nouvel identifiant (car pas d'AUTO_INCREMENT dans la BD)
         $stmtMaxId = $this->pdo->query('SELECT MAX(id_utilisateur) FROM UTILISATEUR');
         $maxId = $stmtMaxId->fetchColumn();
         $nouvelId = $maxId ? (int) $maxId + 1 : 1;
@@ -76,18 +85,27 @@ class UtilisateurDao
                 (:id_utilisateur, :avatar, :etablissement, :mail, :mdp, :nom, :prenom, :pseudo, :role, :solde_pieces)";
 
         $stmt = $this->pdo->prepare($sql);
-        
+
         return $stmt->execute([
             'id_utilisateur' => $nouvelId,
             'avatar'         => 'default.png',
             'etablissement'  => $d['etablissement'] ?? 1,
-            'mail'           => strtolower($d['mail']),
+            'mail'           => strtolower(trim($d['mail'])),
             'mdp'            => password_hash($motDePasse, PASSWORD_DEFAULT),
             'nom'            => $d['nom'],
             'prenom'         => $d['prenom'],
             'pseudo'         => $d['pseudo'],
             'role'           => $d['role'],
             'solde_pieces'   => 0
+        ]);
+    }
+
+    public function modifierMotDePasse(int $id, string $nouveauMdp): bool
+    {
+        $stmt = $this->pdo->prepare('UPDATE UTILISATEUR SET mdp = :mdp WHERE id_utilisateur = :id');
+        return $stmt->execute([
+            'mdp' => password_hash($nouveauMdp, PASSWORD_DEFAULT),
+            'id'  => $id
         ]);
     }
 

@@ -1,8 +1,13 @@
 <?php
 require_once 'include.php';
 require_once 'modeles/utilisateur.dao.php';
+require_once 'modeles/salon.dao.php';
+require_once 'modeles/utiliser.dao.php';
 
-$dao = new UtilisateurDao();
+$utilisateurDao = new UtilisateurDao();
+$salonDao       = new salonDAO($pdo);
+$utiliserDao    = new utiliserDAO($pdo);
+
 $erreur = null;
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -16,32 +21,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!csrfValide('csrf_login')) {
         $erreur = 'Session expirée, veuillez réessayer.';
     } else {
-        // On récupère le pseudo
         $pseudo = trim($_POST['pseudo'] ?? $_POST['identifiant'] ?? '');
         $mdp = $_POST['password'] ?? '';
         
-        $u = $dao->trouverParPseudo($pseudo); 
+        $u = $utilisateurDao->trouverParPseudo($pseudo); 
 
         if ($u && password_verify($mdp, $u['mdp'])) {
-            $destination = $_SESSION['apres_login'] ?? 'accueil.php';
-            if (!preg_match('/^[a-z_]+\.php$/', $destination)) {
-                $destination = 'accueil.php';
+            $idUtilisateur   = (int) $u['id_utilisateur'];
+            $idEtablissement = (int) $u['etablissement'];
+            $idSalonVert     = $salonDao->trouverSalonVertParEtablissement($idEtablissement);
+
+            if ($idSalonVert !== null) {
+                $utiliserDao->rejoindreSalon($idUtilisateur, $idSalonVert);
             }
+
+            $destinationParDefaut = $idSalonVert !== null
+                ? 'salonVert.php?id_salon=' . $idSalonVert
+                : 'salonVert.php';
+
+            $destination = $_SESSION['apres_login'] ?? $destinationParDefaut;
+            if (!preg_match('/^[a-zA-Z0-9_-]+\.php(\?[a-zA-Z0-9_=&-]+)?$/', $destination)) {
+                $destination = $destinationParDefaut;
+            }
+
             session_regenerate_id(true);
             
-            // Création de la session avec les bonnes clés de la BD
             $_SESSION = [
-                'user_id'          => (int) $u['id_utilisateur'],
+                'user_id'          => $idUtilisateur,
                 'pseudo'           => $u['pseudo'],
                 'prenom'           => $u['prenom'],
                 'nom'              => $u['nom'],
                 'email'            => $u['mail'],
                 'role'             => $u['role'],
-                'id_etablissement' => (int) $u['etablissement'], 
+                'id_etablissement' => (int) $u['etablissement'],
+                'solde_pieces'     => (int) $u['solde_pieces'], 
+                'id_etablissement' => $idEtablissement,
+                'id_salon_vert'    => $idSalonVert,
+                'id_salon'         => $idSalonVert,
             ];
-            
-            // LIGNE COMMENTÉE POUR ÉVITER LE CRASH :
-            // $dao->majConnexion($_SESSION['user_id']); 
             
             header('Location: ' . $destination);
             exit;

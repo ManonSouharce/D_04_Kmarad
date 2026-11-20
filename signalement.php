@@ -1,6 +1,5 @@
 <?php
-// Détail d'un signalement
-// Utilisation : signalement.php?id=3
+
 session_start();
 require_once 'include.php';
 require_once 'config/pdo_signalement.php';

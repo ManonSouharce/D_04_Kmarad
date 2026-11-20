@@ -1,11 +1,10 @@
 <?php
-// M15 : page de justification d'un signalement
-// Utilisation : signaler.php?id_message=12
+
 session_start();
 require_once 'include.php';
 require_once 'config/pdo_signalement.php';
 
-// login.php doit renseigner $_SESSION['id_utilisateur'] (id de l'utilisateur connecté)
+
 if (!isset($_SESSION['id_utilisateur'])) {
     header('Location: login.php');
     exit();
@@ -13,7 +12,7 @@ if (!isset($_SESSION['id_utilisateur'])) {
 
 $idMessage = $_GET['id_message'] ?? null;
 
-// Message à signaler
+
 $sql = "SELECT id_message, utilisateur, contenu FROM MESSAGE WHERE id_message = :id_message";
 $pdoStatement = $pdo->prepare($sql);
 $pdoStatement->execute([':id_message' => $idMessage]);
@@ -29,7 +28,7 @@ if (!$message) {
 $erreur = null;
 $contenu = '';
 
-// Formulaire envoyé : on enregistre le signalement
+
 if (isset($_POST['contenu_du_signalement'])) {
     $contenu = mb_substr(trim($_POST['contenu_du_signalement']), 0, 255);
 

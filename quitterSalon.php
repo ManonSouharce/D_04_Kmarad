@@ -6,7 +6,7 @@ function getSalonParId(int $idSalon): ?array
 {
     global $pdo; // $pdo dans include.php dans le contrôleur :contrlQuitterSalon.php
 
-    $requeteSalon = $pdo->prepare('SELECT * FROM salon WHERE id = :id');
+    $requeteSalon = $pdo->prepare('SELECT * FROM SALON WHERE id_salon = :id');
     $requeteSalon->execute(['id' => $idSalon]);
     $salon = $requeteSalon  ->fetch();
 
@@ -14,13 +14,13 @@ function getSalonParId(int $idSalon): ?array
 }
 
 /**
- * Vérifie si l'étudiant est actuellement inscrit dans le salon.
+ * Vérifie si l'étudiant est actuellement inscrit dans ce salon.
  */
 function estEtudiantInscritDansSalon(int $idUtilisateur, int $idSalon): bool 
 {
     global $pdo;
 
-    $sql = 'SELECT COUNT(*) FROM etudiant_salon WHERE id_etudiant = :id_user AND id_salon = :id_salon';
+    $sql = 'SELECT COUNT(*) FROM UTILISER WHERE id_utilisateur = :idUtilisateur AND id_salon = :idSalon';
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
         'id_user'  => $idUtilisateur,
@@ -37,11 +37,14 @@ function desinscrireEtudiantDuSalon(int $idUtilisateur, int $idSalon): bool
 {
     global $pdo;
 
-    $sql = 'DELETE FROM etudiant_salon WHERE id_etudiant = :id_user AND id_salon = :id_salon';
+    $sql = 'DELETE FROM UTILISER WHERE id_utilisateur = :idUtilisateur AND id_salon = :idSalon';
     $stmt = $pdo->prepare($sql);
 
     return $stmt->execute([
         'id_user'  => $idUtilisateur,
         'id_salon' => $idSalon
     ]);
+
+    // Il faudra faire un trigger sur les salon qui n'ont plus d'utilisateurs !!!!!
+    // si non, le coder. 
 }
