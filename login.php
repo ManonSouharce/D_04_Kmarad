@@ -4,7 +4,7 @@ require_once 'modeles/utilisateur.dao.php';
 require_once 'modeles/salon.dao.php';
 require_once 'modeles/utiliser.dao.php';
 
-$utilisateurDao = new UtilisateurDao();
+$utilisateurDao = new ProfilDAO($pdo);
 $salonDao       = new salonDAO($pdo);
 $utiliserDao    = new utiliserDAO($pdo);
 

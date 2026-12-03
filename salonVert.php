@@ -62,13 +62,13 @@ $liste_messages = $messages->fetchAll();
         <input type="hidden" name="couleur" value="Vert">
         <button type="submit" name="boutonEnvoyer">Envoyer</button>
 </form>
-<form method="POST" action="creeSalonRouge.php">
-    <button type="submit" name="creeSalonRouge">Créer un salon rouge</button>
+<form method="POST" action="creerSalonRouge.php">
+    <button type="submit" name="creerSalonRouge">Créer un salon rouge</button>
     <input type="hidden" name="couleur" value="Rouge">
 </form>
 
-<form method="POST" action="creeSalonJaune.php">
-    <button type="submit" name="creeSalonJaune">Créer un salon jaune</button>
+<form method="POST" action="creerSalonJaune.php">
+    <button type="submit" name="creerSalonJaune">Créer un salon jaune</button>
     <input type="hidden" name="couleur" value="Jaune">
 </form>
 

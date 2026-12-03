@@ -52,4 +52,5 @@ class SignalementDAO{
         $data = $pdoStatement->fetchAll();
         return $this->hydrateAll($data);
     }
+    
 }
