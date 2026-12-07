@@ -4,79 +4,145 @@ require_once 'modeles/utilisateur.dao.php';
 require_once 'modeles/newsletter.class.php';
 require_once 'modeles/newsletter.dao.php';
 
-$dao = new UtilisateurDao();
+
+function validerAdresseMail(string $adresseMail, UtilisateurDao $utilisateurDao, array &$erreurs): ?array {
+    if (!filter_var($adresseMail, FILTER_VALIDATE_EMAIL)) {
+        $erreurs[] = 'Adresse e-mail invalide.';
+        return null;
+    }
+
+    $etablissement = $utilisateurDao->trouverEtablissementParMail($adresseMail);
+    if (!$etablissement) {
+        $erreurs[] = 'Utilisez votre adresse e-mail universitaire (établissement non reconnu).';
+        return null;
+    }
+
+    if ($utilisateurDao->mailExiste($adresseMail)) {
+        $erreurs[] = 'Un compte existe déjà avec cette adresse e-mail.';
+        return null;
+    }
+
+    return $etablissement;
+}
+
+function validerChampTexte(string $valeurSaisie, string $libelleChamp, array &$erreurs): bool {
+    if ($valeurSaisie === '' || mb_strlen($valeurSaisie) > 100) {
+        $erreurs[] = "Le $libelleChamp est obligatoire (100 caractères maximum).";
+        return false;
+    }
+    return true;
+}
+
+function validerPseudo(string $pseudo, UtilisateurDao $utilisateurDao, array &$erreurs): bool {
+    if (!preg_match('/^[A-Za-z0-9_.-]{3,20}$/', $pseudo)) {
+        $erreurs[] = 'Pseudo : 3 à 20 caractères (lettres, chiffres, _ . -).';
+        return false;
+    }
+
+    if ($utilisateurDao->pseudoExiste($pseudo)) {
+        $erreurs[] = 'Ce pseudo est déjà pris.';
+        return false;
+    }
+
+    return true;
+}
+
+function validerFonction(string $fonction, array &$erreurs): bool {
+    $fonctionsAutorisees = ['etudiant', 'personnel_administratif'];
+    if (!in_array($fonction, $fonctionsAutorisees, true)) {
+        $erreurs[] = 'Veuillez sélectionner une fonction valide.';
+        return false;
+    }
+    return true;
+}
+
+function validerMotDePasse(string $motDePasse, string $confirmationMotDePasse, array &$erreurs): bool {
+    if (strlen($motDePasse) < 10) {
+        $erreurs[] = 'Le mot de passe doit contenir au moins 10 caractères.';
+        return false;
+    }
+
+    if ($motDePasse !== $confirmationMotDePasse) {
+        $erreurs[] = 'Les deux mots de passe ne correspondent pas.';
+        return false;
+    }
+
+    return true;
+}
+
+$utilisateurDao = new UtilisateurDao();
 $erreurs = [];
-$v = ['mail' => '', 'nom' => '', 'prenom' => '', 'pseudo' => '', 'role' => ''];
-$rolesAutorises = ['etudiant', 'personnel_administratif'];
+$donneesFormulaire = [
+    'mail'   => '',
+    'nom'    => '',
+    'prenom' => '',
+    'pseudo' => '',
+    'role'   => '',
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrfValide('csrf_inscription')) {
         $erreurs[] = 'Session expirée, veuillez réessayer.';
     } else {
-        foreach ($v as $k => $_) {
-            $v[$k] = trim($_POST[$k] ?? '');
-        }
-        $v['mail'] = strtolower($v['mail']);
-        $mdp  = $_POST['password'] ?? '';
-        $mdp2 = $_POST['password2'] ?? '';
+        $adresseMail            = strtolower(trim($_POST['mail'] ?? ''));
+        $nom                    = trim($_POST['nom'] ?? '');
+        $prenom                 = trim($_POST['prenom'] ?? '');
+        $pseudo                 = trim($_POST['pseudo'] ?? '');
+        $fonction               = trim($_POST['role'] ?? '');
+        $motDePasse             = $_POST['password'] ?? '';
+        $confirmationMotDePasse = $_POST['password2'] ?? '';
 
-        $etab = null;
-        if (!filter_var($v['mail'], FILTER_VALIDATE_EMAIL)) {
-            $erreurs[] = 'Adresse e-mail invalide.';
-        } elseif (!($etab = $dao->trouverEtablissementParMail($v['mail']))) {
-            $erreurs[] = 'Utilisez votre adresse e-mail universitaire (établissement non reconnu).';
-        }
-        if ($v['nom'] === '' || mb_strlen($v['nom']) > 100 || $v['prenom'] === '' || mb_strlen($v['prenom']) > 100) {
-            $erreurs[] = 'Nom et prénom obligatoires (100 caractères maximum chacun).';
-        }
-        if (!preg_match('/^[A-Za-z0-9_.-]{3,20}$/', $v['pseudo'])) {
-            $erreurs[] = 'Pseudo : 3 à 20 caractères (lettres, chiffres, _ . -).';
-        }
-        if (!in_array($v['role'], $rolesAutorises, true)) {
-            $erreurs[] = 'Veuillez sélectionner une fonction valide.';
-        }
-        if (strlen($mdp) < 10) {
-            $erreurs[] = 'Le mot de passe doit contenir au moins 10 caractères.';
-        }
-        if ($mdp !== $mdp2) {
-            $erreurs[] = 'Les deux mots de passe ne correspondent pas.';
-        }
-        
-        if (!$erreurs) {
-            if ($dao->pseudoExiste($v['pseudo'])) {
-                $erreurs[] = 'Ce pseudo est déjà pris.';
-            } elseif ($dao->mailExiste($v['mail'])) {
-                $erreurs[] = 'Un compte existe déjà avec cette adresse e-mail.';
-            } else {
-                $v['etablissement'] = $etab['id_etablissement'];
-                
-                if ($dao->creer($v, $mdp)) {
-                    $flash = 'Compte créé. Vous pouvez maintenant vous connecter.';
+        $donneesFormulaire = [
+            'mail'   => $adresseMail,
+            'nom'    => $nom,
+            'prenom' => $prenom,
+            'pseudo' => $pseudo,
+            'role'   => $fonction,
+        ];
+        // Validation champ par champ via les fonctions dédiées
+        $etablissement = validerAdresseMail($donneesFormulaire['mail'], $utilisateurDao, $erreurs);
+        validerChampTexte($donneesFormulaire['nom'], 'nom', $erreurs);
+        validerChampTexte($donneesFormulaire['prenom'], 'prénom', $erreurs);
+        validerPseudo($donneesFormulaire['pseudo'], $utilisateurDao, $erreurs);
+        validerFonction($donneesFormulaire['role'], $erreurs);
+        validerMotDePasse($motDePasse, $confirmationMotDePasse, $erreurs);
 
-                    if (!empty($_POST['newsletter'])) {
-                        try {
-                            $fonction = array_key_exists($v['role'], Newsletter::FONCTIONS)
-                                ? $v['role'] : (string) array_key_first(Newsletter::FONCTIONS);
-                            (new NewsletterDao())->inscrire(
-                                new Newsletter($v['mail'], mb_substr($v['prenom'] . ' ' . $v['nom'], 0, 100), $fonction)
-                            );
-                            $flash .= ' Vous êtes inscrit(e) à la newsletter.';
-                        } catch (Throwable $e) {}
+        // Enregistrement en base de données si le formulaire est valide
+        if (empty($erreurs) && $etablissement !== null) {
+            $donneesFormulaire['etablissement'] = $etablissement['id_etablissement'];
+
+            if ($utilisateurDao->creer($donneesFormulaire, $motDePasse)) {
+                $messageConfirmation = 'Compte créé. Vous pouvez maintenant vous connecter.';
+
+                if (!empty($_POST['newsletter'])) {
+                    try {
+                        $fonctionNewsletter = array_key_exists($donneesFormulaire['role'], Newsletter::FONCTIONS)
+                            ? $donneesFormulaire['role']
+                            : (string) array_key_first(Newsletter::FONCTIONS);
+
+                        $nomComplet = mb_substr($donneesFormulaire['prenom'] . ' ' . $donneesFormulaire['nom'], 0, 100);
+                        $abonneNewsletter = new Newsletter($donneesFormulaire['mail'], $nomComplet, $fonctionNewsletter);
+
+                        (new NewsletterDao())->inscrire($abonneNewsletter);
+                        $messageConfirmation .= ' Vous êtes inscrit(e) à la newsletter.';
+                    } catch (Throwable $erreurNewsletter) {
+                        // Échec silencieux de l'inscription à la newsletter pour ne pas bloquer la création du compte
                     }
-
-                    $_SESSION['flash'] = $flash;
-                    header('Location: login.php');
-                    exit;
                 }
-                $erreurs[] = 'Impossible de créer le compte avec ces informations.';
+
+                $_SESSION['flash'] = $messageConfirmation;
+                header('Location: login.php');
+                exit;
             }
+
+            $erreurs[] = 'Impossible de créer le compte avec ces informations.';
         }
     }
 }
 
 echo $twig->render('inscription.html.twig', [
-    'valeurs'    => $v,
-    'erreurs'    => $erreurs,
-    'csrf'       => csrfToken('csrf_inscription'),
-    'newsletter' => !empty($_POST['newsletter']),
+    'donneesFormulaire'    => $donneesFormulaire,
+    'erreurs'              => $erreurs,
+    'jetonCsrf'            => csrfToken('csrf_inscription'),
+    'inscriptionNewsletter'=> !empty($_POST['newsletter']),
 ]);
