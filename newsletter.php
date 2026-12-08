@@ -1,69 +1,93 @@
 <?php
-
 require_once 'include.php';
 require_once 'modeles/newsletter.class.php';
 require_once 'modeles/newsletter.dao.php';
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+function validerNomComplet(string $nomComplet, array &$erreurs): bool {
+    if ($nomComplet === '' || mb_strlen($nomComplet) > 100) {
+        $erreurs[] = 'Veuillez indiquer votre nom et prénom (100 caractères maximum).';
+        return false;
+    }
+    return true;
 }
 
-$dao = new NewsletterDao();
-$message = null;
-$erreurs = [];
-$valeurs = ['nom_prenom' => '', 'fonction' => ''];
+function validerFonctionNewsletter(string $fonction, array &$erreurs): bool {
+    if (!array_key_exists($fonction, Newsletter::FONCTIONS)) {
+        $erreurs[] = 'Veuillez choisir votre fonction.';
+        return false;
+    }
+    return true;
+}
 
-// --- Désinscription via le lien reçu dans la newsletter (sans connexion requise) ---
+function validerConsentementRgpd(bool $consentementCoche, array &$erreurs): bool {
+    if (!$consentementCoche) {
+        $erreurs[] = 'Vous devez cocher la case pour recevoir la newsletter.';
+        return false;
+    }
+    return true;
+}
+
+function validerAdresseMailCompte(string $adresseMail, array &$erreurs): bool {
+    if (!filter_var($adresseMail, FILTER_VALIDATE_EMAIL)) {
+        $erreurs[] = 'Votre adresse e-mail de compte est invalide.';
+        return false;
+    }
+    return true;
+}
+
+$newsletterDao = new NewsletterDao();
+
 if (($_GET['action'] ?? '') === 'desinscription' && !empty($_GET['token'])) {
-    $ok = $dao->supprimerParToken((string) $_GET['token']);
+    $jetonDesinscription     = (string) $_GET['token'];
+    $desinscriptionReussie   = $newsletterDao->supprimerParToken($jetonDesinscription);
+
+    $messageConfirmation = $desinscriptionReussie
+        ? 'Vous êtes désinscrit(e) de la newsletter et vos données ont été supprimées.'
+        : 'Ce lien de désinscription est invalide ou déjà utilisé.';
+
     echo $twig->render('newsletter.html.twig', [
-        'mode'    => 'desinscription',
-        'message' => $ok
-            ? 'Vous êtes désinscrit(e) de la newsletter et vos données ont été supprimées.'
-            : 'Ce lien de désinscription est invalide ou déjà utilisé.',
+        'mode'          => 'desinscription',
+        'messageSucces' => $messageConfirmation,
     ]);
     exit;
 }
 
-// --- Vérification de la connexion ---
-// On s'assure que l'utilisateur est bien connecté et qu'il possède un email en session.
 if (empty($_SESSION['email'])) {
     header('Location: login.php');
     exit;
 }
-$email = $_SESSION['email'];
 
-// Jeton CSRF
-if (empty($_SESSION['csrf_newsletter'])) {
-    $_SESSION['csrf_newsletter'] = bin2hex(random_bytes(32));
-}
+$adresseMailUtilisateur = $_SESSION['email'];
+$messageSucces          = null;
+$erreurs                = [];
+$nomComplet             = '';
+$fonction               = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['csrf_newsletter'], $_POST['csrf'] ?? '')) {
+    if (!csrfValide('csrf_newsletter')) {
         $erreurs[] = 'Session expirée, veuillez réessayer.';
     } elseif (($_POST['action'] ?? '') === 'desinscrire') {
-        $dao->supprimerParEmail($email);
-        $message = 'Vous êtes désinscrit(e) de la newsletter et vos données ont été supprimées.';
+        // L'utilisateur a cliqué sur "Me désinscrire"
+        $newsletterDao->supprimerParEmail($adresseMailUtilisateur);
+        $messageSucces = 'Vous êtes désinscrit(e) de la newsletter et vos données ont été supprimées.';
     } else {
-        $valeurs['nom_prenom'] = trim($_POST['nom_prenom'] ?? '');
-        $valeurs['fonction'] = $_POST['fonction'] ?? '';
+        // L'utilisateur a cliqué sur "S'inscrire à la newsletter"
+        $nomComplet         = trim($_POST['nom_prenom'] ?? '');
+        $fonction           = $_POST['fonction'] ?? '';
+        $consentementCoche  = !empty($_POST['consentement']);
 
-        if ($valeurs['nom_prenom'] === '' || mb_strlen($valeurs['nom_prenom']) > 100) {
-            $erreurs[] = 'Veuillez indiquer votre nom et prénom (100 caractères maximum).';
-        }
-        if (!array_key_exists($valeurs['fonction'], Newsletter::FONCTIONS)) {
-            $erreurs[] = 'Veuillez choisir votre fonction.';
-        }
-        if (empty($_POST['consentement'])) {
-            $erreurs[] = 'Vous devez cocher la case pour recevoir la newsletter.';
-        }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $erreurs[] = 'Votre adresse e-mail de compte est invalide.';
-        }
+        // Appel des fonctions dédiées à chaque champ
+        validerNomComplet($nomComplet, $erreurs);
+        validerFonctionNewsletter($fonction, $erreurs);
+        validerConsentementRgpd($consentementCoche, $erreurs);
+        validerAdresseMailCompte($adresseMailUtilisateur, $erreurs);
 
-        if (!$erreurs) {
-            if ($dao->inscrire(new Newsletter($email, $valeurs['nom_prenom'], $valeurs['fonction']))) {
-                $message = 'Inscription enregistrée. Merci !';
+        // Enregistrement en base de données si aucune erreur
+        if (empty($erreurs)) {
+            $nouvelAbonne = new Newsletter($adresseMailUtilisateur, $nomComplet, $fonction);
+
+            if ($newsletterDao->inscrire($nouvelAbonne)) {
+                $messageSucces = 'Inscription enregistrée. Merci !';
             } else {
                 $erreurs[] = 'Vous êtes déjà inscrit(e) à la newsletter.';
             }
@@ -72,12 +96,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 echo $twig->render('newsletter.html.twig', [
-    'mode'      => 'formulaire',
-    'email'     => $email,
-    'fonctions' => Newsletter::FONCTIONS,
-    'valeurs'   => $valeurs,
-    'inscrit'   => $dao->trouverParEmail($email),
-    'csrf'      => $_SESSION['csrf_newsletter'],
-    'message'   => $message,
-    'erreurs'   => $erreurs,
+    'mode'                   => 'formulaire',
+    'adresseMailUtilisateur' => $adresseMailUtilisateur,
+    'fonctions'              => Newsletter::FONCTIONS,
+    'nomComplet'             => $nomComplet,
+    'fonctionChoisie'        => $fonction,
+    'estInscrit'             => $newsletterDao->trouverParEmail($adresseMailUtilisateur),
+    'jetonCsrf'              => csrfToken('csrf_newsletter'),
+    'messageSucces'          => $messageSucces,
+    'erreurs'                => $erreurs,
 ]);
