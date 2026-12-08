@@ -1,6 +1,6 @@
 <?php
 require_once 'include.php';
-require_once 'modeles/utilisateur.dao.php';
+require_once 'modeles/profil.dao.php';
 require_once 'modeles/salon.dao.php';
 require_once 'modeles/utiliser.dao.php';
 
