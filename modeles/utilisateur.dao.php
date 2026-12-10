@@ -62,7 +62,7 @@ class UtilisateurDao
             }
         }
 
-        if ($domaine === 'univ-pau.fr' || $domaine === 'etud.univ-pau.fr' || $domaine === 'iutbayonne.univ-pau.fr') {
+        if ($domaine === 'univ-pau.fr' || $domaine === 'etud.univ-pau.fr') {
             return ['id_etablissement' => 1, 'nom' => 'UPPA'];
         }
 
@@ -79,24 +79,41 @@ class UtilisateurDao
         $maxId = $stmtMaxId->fetchColumn();
         $nouvelId = $maxId ? (int) $maxId + 1 : 1;
 
+        $inscritNewsletter = !empty($d['newsletter']);
+
         $sql = "INSERT INTO UTILISATEUR 
-                (id_utilisateur, avatar, etablissement, mail, mdp, nom, prenom, pseudo, role, solde_pieces) 
+                (id_utilisateur, avatar, etablissement, mail, mdp, nom, prenom, pseudo, role, solde_pieces, newsletter, date_newsletter) 
                 VALUES 
-                (:id_utilisateur, :avatar, :etablissement, :mail, :mdp, :nom, :prenom, :pseudo, :role, :solde_pieces)";
+                (:id_utilisateur, :avatar, :etablissement, :mail, :mdp, :nom, :prenom, :pseudo, :role, :solde_pieces, :newsletter, :date_newsletter)";
 
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
-            'id_utilisateur' => $nouvelId,
-            'avatar'         => 'default.png',
-            'etablissement'  => $d['etablissement'] ?? 1,
-            'mail'           => strtolower(trim($d['mail'])),
-            'mdp'            => password_hash($motDePasse, PASSWORD_DEFAULT),
-            'nom'            => $d['nom'],
-            'prenom'         => $d['prenom'],
-            'pseudo'         => $d['pseudo'],
-            'role'           => $d['role'],
-            'solde_pieces'   => 0
+            'id_utilisateur'  => $nouvelId,
+            'avatar'          => 'default.png',
+            'etablissement'   => $d['etablissement'] ?? 1,
+            'mail'            => strtolower(trim($d['mail'])),
+            'mdp'             => password_hash($motDePasse, PASSWORD_DEFAULT),
+            'nom'             => $d['nom'],
+            'prenom'          => $d['prenom'],
+            'pseudo'          => $d['pseudo'],
+            'role'            => $d['role'],
+            'solde_pieces'    => 0,
+            'newsletter'      => $inscritNewsletter ? 1 : 0,
+            'date_newsletter' => $inscritNewsletter ? date('Y-m-d H:i:s') : null,
+        ]);
+    }
+
+    public function majNewsletter(int $idUtilisateur, bool $inscrit): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE UTILISATEUR SET newsletter = :newsletter, date_newsletter = :date_newsletter WHERE id_utilisateur = :id'
+        );
+
+        return $stmt->execute([
+            'newsletter'      => $inscrit ? 1 : 0,
+            'date_newsletter' => $inscrit ? date('Y-m-d H:i:s') : null,
+            'id'              => $idUtilisateur,
         ]);
     }
 
