@@ -1,0 +1,57 @@
+<?php
+
+class ControllerSignalement extends Controller
+{
+    // Rôles qui ont le droit de voir et de traiter les signalements
+    public const ROLES_MODERATEURS = ['personnel_administratif', 'enseignant', 'administration'];
+
+    // Signaler un message
+    public function signaler(): void
+    {
+        
+        exigerConnexion(); // Il faut être connecté sinon on est renvoyé vers la connexion
+
+        $idMessage = (int) ($_GET['id_message'] ?? 0);
+        $idUser    = (int) $_SESSION['user_id'];
+
+        $messageDao = new MessageDAO($this->getPdo()); // On va chercher le message en base de données
+        $message    = $messageDao->find($idMessage);
+
+        // Si le message n'existe pas ou si l'utilisateur n'est pas dans son salon alors on affiche une erreur et on arrête
+        $utiliserDao = new UtiliserDAO($this->getPdo());
+        if ($message === null || !$utiliserDao->estInscrit($idUser, (int) $message->getSalon())) {
+            $template = $this->getTwig()->load('signalement/signaler.html.twig');
+            echo $template->render(['message' => null, 'erreur' => 'Message introuvable.']);
+            return;
+        }
+
+        $erreur  = null; // valeurs de départ pas d'erreur
+        $contenu = ''; // texte vide
+
+
+        if ($this->estPost()) { // Si le formulaire vient d'être envoyé
+            // On récupère le texte, on enlève les espaces inutiles et on garde 255 caractères maximum
+            $contenu = mb_substr(trim($_POST['contenu_du_signalement'] ?? ''), 0, 255);
+
+            if ($contenu === '') {
+                $erreur = 'Veuillez justifier votre signalement.'; // L'utilisateur n'a rien écrit
+            } 
+            
+            else {
+                // Tout est bon donc on enregistre le signalement
+                $signalementDao = new SignalementDAO($this->getPdo());
+                $signalementDao->creer($idUser, (int) $message->getExpediteur(), $idMessage, $contenu);
+
+                $this->rediriger('salon', 'afficher', ['id_salon' => $message->getSalon()]); // On retourne dans le salon du message signalé
+            }
+        }
+
+        // On affiche la page avec le formulaire
+        $template = $this->getTwig()->load('signalement/signaler.html.twig');
+        echo $template->render([
+            'message'   => $message,
+            'contenu'   => $contenu,
+            'erreur'    => $erreur,
+        ]);
+    }
+}
