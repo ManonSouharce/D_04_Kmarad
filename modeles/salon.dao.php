@@ -54,11 +54,10 @@ class SalonDAO
         $pdoStatement->execute([':id' => $id]);
         $pdoStatement->setFetchMode(PDO::FETCH_ASSOC);
         $data = $pdoStatement->fetch();
-        // Pas de ligne -> null (sinon hydrate() planterait sur false)
         return $data ? $this->hydrate($data) : null;
     }
 
-    // Tous les salons
+    
     public function findAll(): array
     {
         $sql = "SELECT * FROM SALON";
@@ -69,7 +68,7 @@ class SalonDAO
         return $this->hydrateAll($data);
     }
 
-    // NOUVEAU : les salons dont l'utilisateur est membre (table UTILISER) -> barre latérale
+    
     public function findByUtilisateur(int $idUtilisateur): array
     {
         $sql = "SELECT S.*
@@ -83,7 +82,7 @@ class SalonDAO
         return $this->hydrateAll($pdoStatement->fetchAll());
     }
 
-    // NOUVEAU (maquette M7) : salons rouges/jaunes de l'établissement que l'utilisateur n'a PAS encore rejoints
+    
     public function findRejoignables(int $idUtilisateur, int $idEtablissement): array
     {
         $sql = "SELECT S.*
@@ -115,29 +114,27 @@ class SalonDAO
      */
     public function creerAvecCreateur(string $nom, string $couleur, int $idEtablissement, int $idCreateur): int
     {
-        // Début de la transaction
+
         $this->pdo->beginTransaction();
         try {
-            // 1. Insertion du salon
+
             $stmt = $this->pdo->prepare(
                 "INSERT INTO SALON (nom_salon, couleur_salon, id_etablissement) VALUES (:nom, :couleur, :etab)"
             );
             $stmt->execute([':nom' => $nom, ':couleur' => $couleur, ':etab' => $idEtablissement]);
 
-            // Id auto-incrémenté du salon qu'on vient de créer
+
             $idSalon = (int) $this->pdo->lastInsertId();
 
-            // 2. Le créateur devient membre du salon
+
             $stmt = $this->pdo->prepare("INSERT INTO UTILISER (id_utilisateur, id_salon) VALUES (:user, :salon)");
             $stmt->execute([':user' => $idCreateur, ':salon' => $idSalon]);
 
-            // Tout s'est bien passé : on valide
+
             $this->pdo->commit();
             return $idSalon;
         } catch (Exception $e) {
-            // Une erreur : on annule les deux insertions
             $this->pdo->rollBack();
-            // On relance l'erreur pour que index.php l'affiche
             throw $e;
         }
     }

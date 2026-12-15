@@ -38,7 +38,7 @@ if (!$lienValide) {
         } else {
             if ($dao->modifierMotDePasse($id, $mdp)) {
                 $_SESSION['flash'] = 'Votre mot de passe a bien été modifié. Vous pouvez vous connecter.';
-                header('Location: login.php');
+                $this->rediriger('utilisateur', 'login');
                 exit;
             }
             $erreur = 'Une erreur est survenue lors de la modification du mot de passe.';
