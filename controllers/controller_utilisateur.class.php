@@ -86,7 +86,7 @@ class ControllerUtilisateur extends Controller
                             'nom_etablissement' => $utilisateurDao->trouverNomEtablissement($idEtablissement),
                             'solde_pieces'      => (int) ($utilisateur['solde_pieces'] ?? 0),
                             'id_salon_vert'     => $idSalonVert,
-                            'id_salon'          => $idSalonVert, 
+                            'id_salon'          => $idSalonVert,
                         ];
 
                         header('Location: ' . $destination);
@@ -132,9 +132,9 @@ class ControllerUtilisateur extends Controller
         return true;
     }
 
-       
+
     // LOGOUT
-    
+
     public function logout(): void
     {
         // Si on n'arrive pas par le formulaire POST, on redirige sans déconnecter
@@ -154,5 +154,29 @@ class ControllerUtilisateur extends Controller
         // Détruit la session côté serveur et renvoie vers login
         session_destroy();
         $this->rediriger('utilisateur', 'login');
+    }
+
+    private const LIBELLES_ROLES = [
+        'etudiant'                => 'Étudiant(e)',
+        'personnel_administratif' => 'Personnel administratif',
+        'enseignant'              => 'Enseignant(e)',
+        'administration'          => 'Administration',
+    ];
+
+    public function profil(): void
+    {
+        exigerConnexion();
+
+        $role = $_SESSION['role'] ?? '';
+
+        echo $this->getTwig()->render('profil.html.twig', [
+            'profil' => [
+                'pseudo' => $_SESSION['pseudo'] ?? '',
+                'prenom' => $_SESSION['prenom'] ?? '',
+                'nom'    => $_SESSION['nom'] ?? '',
+                'email'  => $_SESSION['email'] ?? '',
+                'role'   => self::LIBELLES_ROLES[$role] ?? $role,
+            ],
+        ]);
     }
 }
