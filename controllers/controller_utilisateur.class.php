@@ -10,7 +10,8 @@ class ControllerUtilisateur extends Controller
         parent::__construct($twig, $loader);
     }
 
-    // CONNEXION
+    // LOGIN
+
     public function login(): void
     {
         // Si l'utilisateur est déjà connecté, on le renvoie vers l'accueil
@@ -41,12 +42,8 @@ class ControllerUtilisateur extends Controller
                 $identifiant = trim($_POST['identifiant'] ?? '');
                 $motDePasse  = $_POST['password'] ?? $_POST['mdp'] ?? '';
 
-                if ($identifiant === '') {
-                    $erreurs[] = 'Veuillez saisir votre pseudo.';
-                }
-                if ($motDePasse === '') {
-                    $erreurs[] = 'Veuillez saisir votre mot de passe.';
-                }
+                $this->validerIdentifiant($identifiant, $erreurs);
+                $this->validerMotDePasseConnexion($motDePasse, $erreurs);
 
                 if (empty($erreurs)) {
                     // Recherche du compte par pseudo
@@ -89,6 +86,7 @@ class ControllerUtilisateur extends Controller
                             'nom_etablissement' => $utilisateurDao->trouverNomEtablissement($idEtablissement),
                             'solde_pieces'      => (int) ($utilisateur['solde_pieces'] ?? 0),
                             'id_salon_vert'     => $idSalonVert,
+                            'id_salon'          => $idSalonVert, 
                         ];
 
                         header('Location: ' . $destination);
@@ -132,5 +130,29 @@ class ControllerUtilisateur extends Controller
             return false;
         }
         return true;
+    }
+
+       
+    // LOGOUT
+    
+    public function logout(): void
+    {
+        // Si on n'arrive pas par le formulaire POST, on redirige sans déconnecter
+        if (!$this->estPost()) {
+            $this->rediriger('utilisateur', estConnecte() ? 'profil' : 'login');
+        }
+
+        // On vide la session
+        $_SESSION = [];
+
+        // Supprime le cookie de session dans le navigateur
+        if (ini_get('session.use_cookies')) {
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+        }
+
+        // Détruit la session côté serveur et renvoie vers login
+        session_destroy();
+        $this->rediriger('utilisateur', 'login');
     }
 }
