@@ -10,6 +10,127 @@ class ControllerUtilisateur extends Controller
         parent::__construct($twig, $loader);
     }
 
+
+    // INSCRIPTION 
+    
+    public function inscription(): void
+    {
+        // Si l'utilisateur est déjà connecté, on le renvoie vers l'accueil
+        if (estConnecte()) {
+            $this->rediriger('salon', 'accueil');
+        }
+
+        $dao = new UtilisateurDao($this->getPdo());
+        $erreurs = [];
+        $donneesFormulaire = [
+            'mail'   => '',
+            'nom'    => '',
+            'prenom' => '',
+            'pseudo' => '',
+            'role'   => '',
+        ];
+        $inscriptionNewsletter = false;
+
+        if ($this->estPost()) {
+            $donneesFormulaire['mail']   = strtolower(trim($_POST['mail'] ?? ''));
+            $donneesFormulaire['nom']    = trim($_POST['nom'] ?? '');
+            $donneesFormulaire['prenom'] = trim($_POST['prenom'] ?? '');
+            $donneesFormulaire['pseudo'] = trim($_POST['pseudo'] ?? '');
+            $donneesFormulaire['role']   = $_POST['role'] ?? '';
+            $inscriptionNewsletter       = !empty($_POST['newsletter']);
+
+            $mdp  = $_POST['password'] ?? '';
+            $mdp2 = $_POST['password2'] ?? '';
+
+            // Validation e-mail et établissement
+            $etab = null;
+            if (!filter_var($donneesFormulaire['mail'], FILTER_VALIDATE_EMAIL)) {
+                $erreurs[] = 'Veuillez saisir une adresse e-mail valide.';
+            } elseif ($dao->mailExiste($donneesFormulaire['mail'])) {
+                $erreurs[] = 'Un compte existe déjà avec cette adresse e-mail.';
+            } else {
+                $etab = $dao->trouverEtablissementParMail($donneesFormulaire['mail']);
+                if ($etab === null) {
+                    $erreurs[] = 'Veuillez utiliser une adresse e-mail universitaire reconnue.';
+                }
+            }
+
+            // Validation nom et prénom
+            if ($donneesFormulaire['nom'] === '' || mb_strlen($donneesFormulaire['nom']) > 100) {
+                $erreurs[] = 'Veuillez saisir un nom valide (100 caractères maximum).';
+            }
+            if ($donneesFormulaire['prenom'] === '' || mb_strlen($donneesFormulaire['prenom']) > 100) {
+                $erreurs[] = 'Veuillez saisir un prénom valide (100 caractères maximum).';
+            }
+
+            // Validation pseudo
+            if (!preg_match('/^[a-zA-Z0-9_-]{3,20}$/', $donneesFormulaire['pseudo'])) {
+                $erreurs[] = 'Le pseudo doit contenir entre 3 et 20 caractères (lettres, chiffres, - ou _).';
+            } elseif ($dao->pseudoExiste($donneesFormulaire['pseudo'])) {
+                $erreurs[] = 'Ce pseudo est déjà utilisé.';
+            }
+
+            // Validation fonction
+            if (!in_array($donneesFormulaire['role'], ['etudiant', 'personnel_administratif'], true)) {
+                $erreurs[] = 'Veuillez sélectionner une fonction valide.';
+            }
+
+            // Validation mot de passe
+            $erreurMdp = $this->validerMotDePasse($mdp, $mdp2);
+            if ($erreurMdp !== null) {
+                $erreurs[] = $erreurMdp;
+            }
+
+            // Création du compte en base
+            if (empty($erreurs)) {
+                $ok = $dao->creer([
+                    'prenom'        => $donneesFormulaire['prenom'],
+                    'nom'           => $donneesFormulaire['nom'],
+                    'pseudo'        => $donneesFormulaire['pseudo'],
+                    'mail'          => $donneesFormulaire['mail'],
+                    'role'          => $donneesFormulaire['role'],
+                    'etablissement' => $etab['id_etablissement'],
+                    'newsletter'    => $inscriptionNewsletter,
+                ], $mdp);
+
+                if ($ok) {
+                    $_SESSION['flash'] = 'Inscription réussie ! Vous pouvez maintenant vous connecter.';
+                    $this->rediriger('utilisateur', 'login');
+                }
+
+                $erreurs[] = 'Une erreur est survenue lors de la création du compte.';
+            }
+        }
+
+        $template = $this->getTwig()->load('inscription.html.twig');
+        echo $template->render([
+            'erreurs'               => $erreurs,
+            'donneesFormulaire'     => $donneesFormulaire,
+            'inscriptionNewsletter' => $inscriptionNewsletter,
+        ]);
+    }
+
+        // Vérifie le format du mot de passe (14 à 20 caractères) et la confirmation
+    private function validerMotDePasse(string $mdp, string $mdp2): ?string
+    {
+        if (
+            mb_strlen($mdp) < 14 ||
+            mb_strlen($mdp) > 20 ||
+            preg_match('/\s/', $mdp) ||
+            !preg_match('/[A-Z]/', $mdp) ||
+            !preg_match('/[a-z]/', $mdp) ||
+            !preg_match('/[0-9]/', $mdp) ||
+            !preg_match('/[^a-zA-Z0-9\s]/', $mdp)
+        ) {
+            return 'Le mot de passe doit contenir entre 14 et 20 caractères, avec au moins une majuscule, une minuscule, un chiffre et un caractère spécial (sans espace).';
+        }
+        if ($mdp !== $mdp2) {
+            return 'Les deux mots de passe ne correspondent pas.';
+        }
+        return null;
+    }
+
+
     // LOGIN
 
     public function login(): void
@@ -86,7 +207,7 @@ class ControllerUtilisateur extends Controller
                             'nom_etablissement' => $utilisateurDao->trouverNomEtablissement($idEtablissement),
                             'solde_pieces'      => (int) ($utilisateur['solde_pieces'] ?? 0),
                             'id_salon_vert'     => $idSalonVert,
-                            'id_salon'          => $idSalonVert,
+                            'id_salon'          => $idSalonVert, 
                         ];
 
                         header('Location: ' . $destination);
@@ -132,9 +253,9 @@ class ControllerUtilisateur extends Controller
         return true;
     }
 
-
+       
     // LOGOUT
-
+    
     public function logout(): void
     {
         // Si on n'arrive pas par le formulaire POST, on redirige sans déconnecter
@@ -154,29 +275,5 @@ class ControllerUtilisateur extends Controller
         // Détruit la session côté serveur et renvoie vers login
         session_destroy();
         $this->rediriger('utilisateur', 'login');
-    }
-
-    private const LIBELLES_ROLES = [
-        'etudiant'                => 'Étudiant(e)',
-        'personnel_administratif' => 'Personnel administratif',
-        'enseignant'              => 'Enseignant(e)',
-        'administration'          => 'Administration',
-    ];
-
-    public function profil(): void
-    {
-        exigerConnexion();
-
-        $role = $_SESSION['role'] ?? '';
-
-        echo $this->getTwig()->render('profil.html.twig', [
-            'profil' => [
-                'pseudo' => $_SESSION['pseudo'] ?? '',
-                'prenom' => $_SESSION['prenom'] ?? '',
-                'nom'    => $_SESSION['nom'] ?? '',
-                'email'  => $_SESSION['email'] ?? '',
-                'role'   => self::LIBELLES_ROLES[$role] ?? $role,
-            ],
-        ]);
     }
 }
