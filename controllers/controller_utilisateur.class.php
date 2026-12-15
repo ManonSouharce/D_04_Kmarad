@@ -335,6 +335,7 @@ class ControllerUtilisateur extends Controller
 
 
 
+<<<<<<< HEAD
     // PROFIL
 
     private const LIBELLES_ROLES = [
@@ -358,6 +359,59 @@ class ControllerUtilisateur extends Controller
                 'email'  => $_SESSION['email'] ?? '',
                 'role'   => self::LIBELLES_ROLES[$role] ?? $role,
             ],
+=======
+    // RÉCUPÉRATION DE MOT DE PASSE
+
+    public function recuperation(): void
+    {
+        $utilisateurDao = new UtilisateurDao($this->getPdo());
+        $erreurs        = [];
+        $messageSucces  = null;
+
+        if ($this->estPost()) {
+            $adresseMail = strtolower(trim($_POST['mail'] ?? ''));
+
+            if ($adresseMail === '') {
+                $erreurs[] = 'Veuillez saisir votre adresse e-mail.';
+            } elseif (!filter_var($adresseMail, FILTER_VALIDATE_EMAIL)) {
+                $erreurs[] = 'Veuillez entrer une adresse e-mail valide.';
+            }
+
+            if (empty($erreurs)) {
+                $utilisateur = $utilisateurDao->trouverParEmail($adresseMail);
+
+                if ($utilisateur) {
+                    $idUtilisateur  = (int) $utilisateur['id_utilisateur'];
+                    $dateExpiration = time() + 3600; // Valable 1 heure
+
+                    $signature = hash_hmac('sha256', "$idUtilisateur|$dateExpiration|{$utilisateur['mdp']}", self::CLE_SECRETE_RESET);
+
+                    $protocole = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+                    $dossier   = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
+                    $lien      = "$protocole://{$_SERVER['HTTP_HOST']}$dossier/index.php?controleur=utilisateur&methode=reinitialiser&id=$idUtilisateur&exp=$dateExpiration&sig=$signature";
+
+                    $sujet   = 'HELPudiant - Récupération de vos identifiants';
+                    $corps   = "Bonjour {$utilisateur['prenom']},\n\n"
+                             . "Vous avez demandé la récupération de vos accès sur HELPudiant.\n\n"
+                             . "Votre pseudo de connexion est : {$utilisateur['pseudo']}\n\n"
+                             . "Si vous avez oublié votre mot de passe, cliquez sur le lien ci-dessous pour en choisir un nouveau (valable 1 heure) :\n"
+                             . "$lien\n\n"
+                             . "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail.";
+                    $entetes = "From: test-HELPudiant@iutbayonne.univ-pau.fr\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+
+                    @mail($utilisateur['mail'], $sujet, $corps, $entetes);
+                }
+
+                $messageSucces = 'Si un compte est associé à cette adresse e-mail, vous allez recevoir votre pseudo ainsi qu\'un lien pour réinitialiser votre mot de passe.';
+            }
+        }
+
+        $template = $this->getTwig()->load('recuperation.html.twig');
+        echo $template->render([
+            'erreurs'       => $erreurs,
+            'messageSucces' => $messageSucces,
+            'adresseMail'   => $_POST['mail'] ?? '',
+>>>>>>> controller_gestion_utilisateur
         ]);
     }
 }
