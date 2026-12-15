@@ -1,0 +1,27 @@
+{% extends 'base_template.html.twig' %}
+
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Réinitialiser mdp</title> {% endblock %}
+
+
+{% block content %}
+<h1>Nouveau mot de passe</h1>
+
+{% if erreur %}
+    <p style="color: red; text-align: center;"><strong>{{ erreur }}</strong></p>
+{% endif %}
+
+{% if lienValide %}
+    <form method="POST" action="reinitialiser_mdp.php" style="text-align: center;">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="id" value="{{ id }}">
+        <input type="hidden" name="exp" value="{{ exp }}">
+        <input type="hidden" name="sig" value="{{ sig }}">
+
+        <p>Nouveau mot de passe (10 caractères min.) : <input type="password" name="password" minlength="10" required autocomplete="new-password"></p>
+        <p>Confirmer le mot de passe : <input type="password" name="password2" minlength="10" required autocomplete="new-password"></p>
+        <input type="submit" value="Enregistrer le nouveau mot de passe">
+    </form>
+{% else %}
+    <p style="text-align: center;"><a href="recuperation.php">Faire une nouvelle demande</a></p>
+{% endif %}
+{% endblock %}

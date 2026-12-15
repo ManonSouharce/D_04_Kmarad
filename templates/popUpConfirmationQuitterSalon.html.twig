@@ -1,0 +1,22 @@
+
+<div class="modal fade" id="modalQuitter" tabindex="-1" aria-labelledby="modalQuitterTitre" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="index.php?controleur=salon&methode=quitter" method="POST">
+                <input type="hidden" name="id_salon" value="{{ salon.id }}">
+
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="modalQuitterTitre">Êtes-vous sûr de vouloir quitter ce salon ?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    Vous ne verrez plus les messages de « {{ salon.nom }} ».
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-outline-noir" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-rouge">Confirmer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

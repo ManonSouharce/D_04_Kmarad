@@ -4,22 +4,42 @@
     
 {% block content %}
     <main>
-        <h1>Page d'accueil HELPudiant</h1> 
-        <body>
-            <div id="sidebar" class="salonVignette">
-                <ul>
-                    <li><a href="./Magasin.php">Magasin</a></li>
-                    <li><a href="./salonVert.php">Salon Vert</a></li>
-                    //
-                    <li><a href="./rien">Salon Rouge</a></li>
-                    <li><a href="./rien">Salon Jaune</a></li>
-                    //
-                </ul>
-            </div>
-            <div id="salonOuvert" class="salon">
-                Messages
-            </div>
-    
+        <h1>Page d'accueil HELPudiant</h1>
+        <div id="sidebar" class="salonVignette">
+            <ul>
+                <li><a href="./magasin.php">Magasin</a></li>
+
+                {% for salon in salons %}
+                    {% set couleur = salon.couleur_salon|lower %}
+
+                    {% if couleur == 'rouge' %}
+                        <li>
+                            <a href="./salonRouge.php?id_salon={{ salon.id_salon }}">
+                                {{ salon.nom_salon }}
+                            </a>
+                        </li>
+                    {% elseif couleur == 'jaune' %}
+                        <li>
+                            <a href="./salonJaune.php?id_salon={{ salon.id_salon }}">
+                                {{ salon.nom_salon }}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <a href="./salonVert.php?id_salon={{ salon.id_salon }}">
+                                {{ salon.nom_salon }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% else %}
+                    <li>Aucun salon disponible</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div id="salonOuvert" class="salon">
+            Messages
+        </div>
+        <a href="creerSalonRouge.php" >+ Salon Rouge</a><br>
         </body>
     </main>
     
