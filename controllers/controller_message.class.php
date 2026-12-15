@@ -1,6 +1,6 @@
 <?php
 
-class ControllerUtilisateur extends Controller
+class ControllerMessage extends Controller
 {
     public function __construct(\Twig\Environment $twig, \Twig\Loader\FilesystemLoader $loader)
     {
