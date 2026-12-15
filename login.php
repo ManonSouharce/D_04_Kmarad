@@ -1,102 +1,41 @@
 <?php
-require_once 'include.php';
-require_once 'modeles/profil.dao.php';
-require_once 'modeles/salon.dao.php';
-require_once 'modeles/utiliser.dao.php';
+session_start();
 
-function validerIdentifiant(string $identifiant, array &$erreurs): bool {
-    if ($identifiant === '') {
-        $erreurs[] = 'Veuillez saisir votre pseudo.';
-        return false;
-    }
-    return true;
-}
+if (isset($_POST['login']) && isset($_POST['password'])) {
+    if ($_POST['login'] === 'root' && $_POST['password'] === 'root') {
 
-function validerMotDePasseConnexion(string $motDePasse, array &$erreurs): bool {
-    if ($motDePasse === '') {
-        $erreurs[] = 'Veuillez saisir votre mot de passe.';
-        return false;
-    }
-    return true;
-}
+        $_SESSION['auth'] = true;
 
-$utilisateurDao = new UtilisateurDao();
-$salonDao       = new salonDAO($pdo);
-$utiliserDao    = new utiliserDAO($pdo);
+        $_SESSION['user'] = 'Administrateur';
 
-$erreurs        = [];
-$messageSucces  = $_SESSION['flash'] ?? null;
-unset($_SESSION['flash']);
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $_SESSION['tentatives']     = $_SESSION['tentatives'] ?? 0;
-    $_SESSION['blocage_jusqua'] = $_SESSION['blocage_jusqua'] ?? 0;
-
-    if (time() < $_SESSION['blocage_jusqua']) {
-        $erreurs[] = 'Trop de tentatives. Réessayez dans quelques minutes.';
-    } elseif (!csrfValide('csrf_login')) {
-        $erreurs[] = 'Session expirée, veuillez réessayer.';
+        exit();
     } else {
-        $identifiant = trim($_POST['identifiant'] ?? '');
-        $motDePasse  = $_POST['password'] ?? '';
-
-        validerIdentifiant($identifiant, $erreurs);
-        validerMotDePasseConnexion($motDePasse, $erreurs);
-
-        if (empty($erreurs)) {
-            $utilisateur = $utilisateurDao->trouverParPseudo($identifiant);
-
-            if ($utilisateur && password_verify($motDePasse, $utilisateur['mdp'])) {
-                $idUtilisateur   = (int) $utilisateur['id_utilisateur'];
-                $idEtablissement = (int) $utilisateur['etablissement'];
-                $idSalonVert     = $salonDao->trouverSalonVertParEtablissement($idEtablissement);
-
-                if ($idSalonVert !== null) {
-                    $utiliserDao->rejoindreSalon($idUtilisateur, $idSalonVert);
-                }
-
-                $destinationParDefaut = $idSalonVert !== null
-                    ? 'salonVert.php?id_salon=' . $idSalonVert
-                    : 'salonVert.php';
-
-                $destination = $_SESSION['apres_login'] ?? $destinationParDefaut;
-                if (!preg_match('/^[a-zA-Z0-9_-]+\.php(\?[a-zA-Z0-9_=&-]+)?$/', $destination)) {
-                    $destination = $destinationParDefaut;
-                }
-
-                session_regenerate_id(true);
-
-                $_SESSION = [
-                    'user_id'          => $idUtilisateur,
-                    'pseudo'           => $utilisateur['pseudo'],
-                    'prenom'           => $utilisateur['prenom'],
-                    'nom'              => $utilisateur['nom'],
-                    'email'            => $utilisateur['mail'],
-                    'role'             => $utilisateur['role'],
-                    'id_etablissement' => $idEtablissement,
-                    'solde_pieces'     => (int) ($utilisateur['solde_pieces'] ?? 0),
-                    'id_salon_vert'    => $idSalonVert,
-                    'id_salon'         => $idSalonVert,
-                ];
-
-                header('Location: ' . $destination);
-                exit;
-            }
-
-            // Échec d'authentification : on incrémente le compteur de tentatives
-            $_SESSION['tentatives']++;
-            if ($_SESSION['tentatives'] >= 5) {
-                $_SESSION['blocage_jusqua'] = time() + 300;
-                $_SESSION['tentatives']     = 0;
-            }
-            $erreurs[] = 'Pseudo ou mot de passe incorrect.';
-        }
+        $erreur = "Identifiants incorrects";
     }
 }
 
-echo $twig->render('login.html.twig', [
-    'erreurs'       => $erreurs,
-    'messageSucces' => $messageSucces,
-    'jetonCsrf'     => csrfToken('csrf_login'),
-    'identifiant'   => $_POST['identifiant'] ?? '',
-]);
+?>
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login.php</title>
+</head>
+
+<body>
+    <h1>Connexion</h1>
+    <form method="POST" action="login.php" style="text-align: center;">
+        <p>
+            Identifiant : <input type="text" id="login" name="login" required>
+        </p>
+        <p>
+            Mot de passe : <input type="password" id="password" name="password" required>
+        </p>
+        <input type="submit" value="Se connecter">
+    </form>
+</body>
+
+</html>

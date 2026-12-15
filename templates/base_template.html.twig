@@ -12,31 +12,13 @@
 <body>
     <header>
         <img src="./images/logoPetit.png" width="100" height="100" alt="Logo de l application version petite version petite">
-        {% if session.pseudo %} {# ou session.identifiant selon ce que tu as choisi #}
-        <div class="user-menu">
-        <span>Connecté en tant que <a href="profil.php"><strong>{{ session.pseudo }}</strong></a></span>
-        <span>Solde : {{ session.solde_pieces }}</span>
-        <form method="POST" action="logout.php" style="display:inline;">
-            <input type="hidden" name="csrf" value="{{ csrf_logout }}">
-            <button type="submit" class="btn-logout">Se déconnecter</button>
-        </form>
-    </div>
-{% endif %}
     </header>
 
     {% block content %}
     {% endblock %}
    
     <footer>
-        <p>Ce site est un site universitaire créé par le groupe D_04</p>
-        
-        <nav>
-            {% if session.pseudo %}
-                <a href="accueil.php">Retour à l'accueil</a> | 
-            {% endif %}
-            <a href="politique_cu.php" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a> | 
-            <a href="newsletter.php" target="_blank" rel="noopener noreferrer">Gérer mon abonnement Newsletter</a>
-        </nav>
+        <p>Ce site est un site universitaire créé mar le groupe D_04</p>
     </footer>
         {% block script %} {% endblock %}
 </body>

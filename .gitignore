@@ -2,8 +2,3 @@ config/constantes.php
 vendor
 composer.json
 composer.lock
-/node_modules/
-node_modules/
-package-lock.json
-package.json
-SCSS/
