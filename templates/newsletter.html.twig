@@ -9,77 +9,58 @@
         <p style="color: green;"><strong>{{ messageSucces }}</strong></p>
     {% endif %}
 
-    {% if mode != 'desinscription' %}
+    {% if erreurs %}
+        <ul style="color: red;">
+            {% for erreur in erreurs %}
+                <li><strong>{{ erreur }}</strong></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 
-        {% if estInscrit %}
-            <div>
-                <h2>Abonnement actif</h2>
-                <p>
-                    Bonjour <strong>{{ session.prenom }} {{ session.nom }}</strong>,<br>
-                    Vous êtes déjà inscrit(e) à la newsletter avec l'adresse mail : <strong>{{ adresseMailUtilisateur }}</strong>.
-                </p>
-
-                <form method="post" action="newsletter.php">
-                    <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
-                    <button type="submit" name="action" value="desinscrire">Me désinscrire</button>
-                </form>
-            </div>
-
-        {% else %}
-            <div>
-                <h2>Rejoignez notre Newsletter</h2>
-                <p>Inscrivez-vous pour recevoir les dernières informations de l'université.</p>
-
-                {% if erreurs %}
-                    <ul style="color: red;">
-                        {% for erreur in erreurs %}
-                            <li><strong>{{ erreur }}</strong></li>
-                        {% endfor %}
-                    </ul>
+    {% if estInscrit %}
+        <div>
+            <h2>Abonnement actif</h2>
+            <p>
+                Bonjour <strong>{{ session.prenom }} {{ session.nom }}</strong>,<br>
+                Vous êtes inscrit(e) à la newsletter avec l'adresse mail : <strong>{{ adresseMailUtilisateur }}</strong>
+                {% if dateInscription %}
+                    (consentement enregistré le {{ dateInscription|date('d/m/Y à H:i') }}).
                 {% endif %}
+            </p>
 
-                <form method="post" action="newsletter.php">
-                    <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
+            <form method="post" action="newsletter.php">
+                <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
+                <button type="submit" name="action" value="desinscrire">Me désinscrire</button>
+            </form>
+        </div>
+    {% else %}
+        <div>
+            <h2>Rejoignez notre Newsletter</h2>
+            <p>Inscrivez-vous avec votre adresse <strong>{{ adresseMailUtilisateur }}</strong> pour recevoir les dernières informations de l'université.</p>
 
-                    <div>
-                        <label for="nom_prenom">Nom et Prénom :</label>
-                        <input type="text" name="nom_prenom" id="nom_prenom" value="{{ nomComplet|default(session.prenom ~ ' ' ~ session.nom) }}" required>
-                    </div>
-                    <br>
+            <form method="post" action="newsletter.php">
+                <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
 
-                    <div>
-                        <label for="fonction">Fonction :</label>
-                        <select name="fonction" id="fonction" required>
-                            <option value="">-- Sélectionnez --</option>
-                            {% for cleFonction, libelleFonction in fonctions %}
-                                <option value="{{ cleFonction }}"{% if fonctionChoisie == cleFonction %} selected{% endif %}>{{ libelleFonction }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <br>
+                <div>
+                    <label>
+                        <input type="checkbox" name="consentement" value="1" required>
+                        <strong>J'accepte de recevoir la newsletter et je consens au traitement de mes données personnelles dans ce cadre.</strong>
+                    </label>
 
-                    <div>
-                        <label>
-                            <input type="checkbox" name="consentement" value="1" required>
-                            <strong>J'accepte de recevoir la newsletter et je consens au traitement de mes données personnelles dans ce cadre.</strong>
-                        </label>
+                    <p><small>
+                        <em>
+                            Les informations recueillies (nom, prénom, adresse e-mail et date d'inscription) sont utilisées exclusivement pour vous envoyer notre newsletter.
+                            Vous conservez le droit d'accéder à vos données, de les rectifier ou de les supprimer.
+                            Vous pourrez vous désinscrire à tout moment depuis cette page.
+                            Pour en savoir plus sur la gestion de vos données et vos droits, veuillez consulter notre
+                            <a href="politique_cu.php" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a>.
+                        </em>
+                    </small></p>
+                </div>
+                <br>
 
-                        <p><small>
-                            <em>
-                                Les informations recueillies via ce formulaire sont utilisées exclusivement pour vous envoyer notre newsletter.
-                                Vous conservez le droit d'accéder à vos données, de les rectifier ou de les supprimer.
-                                Vous pourrez vous désinscrire à tout moment via cette page ou via le lien présent dans nos e-mails.
-                                Pour en savoir plus sur la gestion de vos données et vos droits, veuillez consulter notre
-                                <a href="politique_cu.php" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a>.
-                            </em>
-                        </small></p>
-                    </div>
-                    <br>
-
-                    <button type="submit">S'inscrire à la newsletter</button>
-                </form>
-            </div>
-        {% endif %}
-
+                <button type="submit">S'inscrire à la newsletter</button>
+            </form>
+        </div>
     {% endif %}
 {% endblock %}
