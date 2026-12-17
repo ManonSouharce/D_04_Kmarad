@@ -1,7 +1,6 @@
 {% extends 'base_template.html.twig' %}
 
-{% block title %}{{ constant('WEBSITE_TITLE') }} - Politique de confidentialité</title> {% endblock %}
-
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Politique de confidentialité{% endblock %}
 
 {% block content %}
 <section class="rgpd">
@@ -22,7 +21,7 @@
 
     <h2>3. Quelles données collectons-nous ?</h2>
     <ul>
-        <li><strong>Données liées à votre compte HELPudiant :</strong> votre nom, votre prénom, votre pseudo, votre adresse email universitaire, votre établissement de rattachement, votre mot de passe (stocké exclusivement sous forme chiffrée et hachée), ainsi que les informations liées à votre profil (rôle, avatar, solde de pièces) ;</li>
+        <li><strong>Données liées à votre compte HELPudiant :</strong> votre nom, votre prénom, votre pseudo, votre adresse email universitaire, votre établissement de rattachement, votre mot de passe (stocké exclusivement sous forme hachée), ainsi que les informations liées à votre profil (rôle, avatar, solde de pièces) ;</li>
         <li><strong>Données liées à la newsletter (uniquement en cas d'inscription) :</strong> votre nom et prénom, votre adresse email universitaire, votre fonction (étudiant(e) ou personnel d'éducation), la date de votre consentement, la version de cette politique acceptée (afin de pouvoir prouver votre accord), ainsi qu'un identifiant technique aléatoire utilisé pour le lien de désinscription.</li>
     </ul>
 
@@ -51,13 +50,13 @@
         <li>demander leur effacement (droit à l'oubli) ;</li>
         <li>vous opposer à leur traitement ou en demander la limitation ;</li>
         <li><strong>retirer votre consentement</strong> à la newsletter : via le bouton « Me désinscrire » sur la page
-            <a href="newsletter.php">Newsletter</a> ou via le lien de désinscription présent dans chaque email.</li>
+            <a href="index.php?controleur=utilisateur&methode=newsletter">Newsletter</a> ou via le lien de désinscription présent dans chaque email.</li>
     </ul>
     <p>Pour exercer ces droits, écrivez-nous à l'une des adresses email mentionnées au point 1. Si vous estimez, après nous avoir contactés, que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la
-       <a href="https://www.cnil.fr" target="_blank" rel="noopener">CNIL</a>.</p>
+       <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">CNIL</a>.</p>
 
     <h2>8. Cookies</h2>
-    <p>Ce site utilise uniquement un cookie de session technique, strictement nécessaire à la connexion à votre compte et à la sécurité de votre navigation (protection contre les failles CSRF).
+    <p>Ce site utilise uniquement un cookie de session technique, strictement nécessaire à la connexion à votre compte et au maintien de votre session.
        Il ne sert ni au suivi publicitaire ni à l'analyse d'audience et est donc exempté de consentement préalable conformément aux recommandations de la CNIL.</p>
 
     <h2>9. Conditions d'utilisation</h2>
