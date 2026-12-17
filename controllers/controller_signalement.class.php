@@ -54,4 +54,17 @@ class ControllerSignalement extends Controller
             'erreur'    => $erreur,
         ]);
     }
+
+    public function lister(): void
+    {
+        exigerRole(self::ROLES_MODERATEURS); // Il n'y a que les rôles de ROLES_MODERATEURS qui peuvent entrer
+
+        $signalementDao = new SignalementDAO($this->getPdo());
+
+        $template = $this->getTwig()->load('signalement/signalements.html.twig'); // On affiche la page avec tous les signalements récupérés en base
+        echo $template->render([
+            'signalements' => $signalementDao->findAllAvecDetails(),
+            'menu'         => 'signalements',
+        ]);
+    }
 }
