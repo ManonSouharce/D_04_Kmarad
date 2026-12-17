@@ -28,8 +28,7 @@
                 {% endif %}
             </p>
 
-            <form method="post" action="newsletter.php">
-                <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
+            <form method="post" action="index.php?controleur=utilisateur&methode=newsletter">
                 <button type="submit" name="action" value="desinscrire">Me désinscrire</button>
             </form>
         </div>
@@ -38,9 +37,7 @@
             <h2>Rejoignez notre Newsletter</h2>
             <p>Inscrivez-vous avec votre adresse <strong>{{ adresseMailUtilisateur }}</strong> pour recevoir les dernières informations de l'université.</p>
 
-            <form method="post" action="newsletter.php">
-                <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
-
+            <form method="post" action="index.php?controleur=utilisateur&methode=newsletter">
                 <div>
                     <label>
                         <input type="checkbox" name="consentement" value="1" required>
@@ -53,7 +50,7 @@
                             Vous conservez le droit d'accéder à vos données, de les rectifier ou de les supprimer.
                             Vous pourrez vous désinscrire à tout moment depuis cette page.
                             Pour en savoir plus sur la gestion de vos données et vos droits, veuillez consulter notre
-                            <a href="politique_cu.php" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a>.
+                            <a href="index.php?controleur=page&methode=politique" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a>.
                         </em>
                     </small></p>
                 </div>

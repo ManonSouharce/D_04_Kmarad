@@ -2,72 +2,23 @@
 
 class ControllerUtilisateur extends Controller
 {
+    // Clé secrète pour signer les liens de réinitialisation de mot de passe
     private const CLE_SECRETE_RESET = 'HELPudiant_D04_Secret_2026!#';
 
+    private const LIBELLES_ROLES = [
+        'etudiant'                => 'Étudiant(e)',
+        'personnel_administratif' => 'Personnel administratif',
+        'enseignant'              => 'Enseignant(e)',
+        'administration'          => 'Administration',
+    ];
 
-    public function __construct(\Twig\Environment $twig, \Twig\Loader\FilesystemLoader $loader) {
-        
-        $this->pdo = Bd::getInstance()->getConnexion();
-        $this->loader = $loader;
-        $this->twig = $twig;
+    public function __construct(\Twig\Environment $twig, \Twig\Loader\FilesystemLoader $loader)
+    {
+        parent::__construct($twig, $loader);
     }
 
-    public function reinitialiser() {
-        $dao = new UtilisateurDao($this->getPdo());
-        $erreur = null;
-        $lienValide = false;
-
-        
-        $id  = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
-        $exp = (int) ($_GET['exp'] ?? $_POST['exp'] ?? 0);
-        $sig = (string) ($_GET['sig'] ?? $_POST['sig'] ?? '');
-        $u = ($id > 0) ? $this->dao->trouverParId($id) : null;
-
-        // Vérification de la validité et de l'authenticité du lien
-        if ($u && $exp >= time()) {
-            $sigAttendue = hash_hmac('sha256', $id . '|' . $exp . '|' . $u['mdp'], CLE_SECRETE_RESET);
-            if (hash_equals($sigAttendue, $sig)) {
-                $lienValide = true;
-            }
-        }
-
-        if (!$lienValide) {
-            $erreur = 'Ce lien de réinitialisation est invalide ou a expiré.';
-        }
-
-        return ['lienValide' => $lienValide, 'erreur' => $erreur];
-
-        if (!$lienValide) {
-            $erreur = 'Ce lien de réinitialisation est invalide ou a expiré.';
-        } 
-        elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!csrfValide('csrf_reset')) {
-                $erreur = 'Session expirée, veuillez réessayer.';
-            } 
-            else {
-                $mdp  = $_POST['password'] ?? '';
-                $mdp2 = $_POST['password2'] ?? '';
-
-                if (strlen($mdp) < 10) {
-                    $erreur = 'Le mot de passe doit contenir au moins 10 caractères.';
-                } 
-                elseif ($mdp !== $mdp2) {
-                    $erreur = 'Les deux mots de passe ne correspondent pas.';
-                } 
-                else {
-                    if ($dao->modifierMotDePasse($id, $mdp)) {
-                        $_SESSION['flash'] = 'Votre mot de passe a bien été modifié. Vous pouvez vous connecter.';
-                        $this->rediriger('utilisateur', 'login');
-                        exit;
-                    }
-                    $erreur = 'Une erreur est survenue lors de la modification du mot de passe.';
-                }
-            }
-        }
-    }
-
-
-    // INSCRIPTION 
+    
+    // INSCRIPTION
     
     public function inscription(): void
     {
@@ -166,29 +117,9 @@ class ControllerUtilisateur extends Controller
         ]);
     }
 
-        // Vérifie le format du mot de passe (14 à 20 caractères) et la confirmation
-    private function validerMotDePasse(string $mdp, string $mdp2): ?string
-    {
-        if (
-            mb_strlen($mdp) < 14 ||
-            mb_strlen($mdp) > 20 ||
-            preg_match('/\s/', $mdp) ||
-            !preg_match('/[A-Z]/', $mdp) ||
-            !preg_match('/[a-z]/', $mdp) ||
-            !preg_match('/[0-9]/', $mdp) ||
-            !preg_match('/[^a-zA-Z0-9\s]/', $mdp)
-        ) {
-            return 'Le mot de passe doit contenir entre 14 et 20 caractères, avec au moins une majuscule, une minuscule, un chiffre et un caractère spécial (sans espace).';
-        }
-        if ($mdp !== $mdp2) {
-            return 'Les deux mots de passe ne correspondent pas.';
-        }
-        return null;
-    }
-
-
+    
     // LOGIN
-
+    
     public function login(): void
     {
         // Si l'utilisateur est déjà connecté, on le renvoie vers l'accueil
@@ -263,14 +194,14 @@ class ControllerUtilisateur extends Controller
                             'nom_etablissement' => $utilisateurDao->trouverNomEtablissement($idEtablissement),
                             'solde_pieces'      => (int) ($utilisateur['solde_pieces'] ?? 0),
                             'id_salon_vert'     => $idSalonVert,
-                            'id_salon'          => $idSalonVert, 
+                            'id_salon'          => $idSalonVert,
                         ];
 
                         header('Location: ' . $destination);
                         exit;
                     }
 
-                    // Échec de connexion blocage 1 min après 3 essais
+                    // Échec de connexion : blocage 1 min après 3 essais
                     $_SESSION['tentatives']++;
                     if ($_SESSION['tentatives'] >= 3) {
                         $_SESSION['blocage_jusqua'] = time() + 60;
@@ -289,27 +220,8 @@ class ControllerUtilisateur extends Controller
             'identifiant'   => $_POST['identifiant'] ?? '',
         ]);
     }
-    // Vérifie que le pseudo n'est pas vide
-    private function validerIdentifiant(string $identifiant, array &$erreurs): bool
-    {
-        if ($identifiant === '') {
-            $erreurs[] = 'Veuillez saisir votre pseudo.';
-            return false;
-        }
-        return true;
-    }
 
-    // Vérifie que le mot de passe n'est pas vide
-    private function validerMotDePasseConnexion(string $motDePasse, array &$erreurs): bool
-    {
-        if ($motDePasse === '') {
-            $erreurs[] = 'Veuillez saisir votre mot de passe.';
-            return false;
-        }
-        return true;
-    }
-
-       
+    
     // LOGOUT
     
     public function logout(): void
@@ -333,18 +245,9 @@ class ControllerUtilisateur extends Controller
         $this->rediriger('utilisateur', 'login');
     }
 
-
-
-<<<<<<< HEAD
+    
     // PROFIL
-
-    private const LIBELLES_ROLES = [
-        'etudiant'                => 'Étudiant(e)',
-        'personnel_administratif' => 'Personnel administratif',
-        'enseignant'              => 'Enseignant(e)',
-        'administration'          => 'Administration',
-    ];
-
+    
     public function profil(): void
     {
         exigerConnexion();
@@ -359,9 +262,12 @@ class ControllerUtilisateur extends Controller
                 'email'  => $_SESSION['email'] ?? '',
                 'role'   => self::LIBELLES_ROLES[$role] ?? $role,
             ],
-=======
-    // RÉCUPÉRATION DE MOT DE PASSE
+        ]);
+    }
 
+    
+    // RÉCUPÉRATION DE MOT DE PASSE
+    
     public function recuperation(): void
     {
         $utilisateurDao = new UtilisateurDao($this->getPdo());
@@ -411,7 +317,97 @@ class ControllerUtilisateur extends Controller
             'erreurs'       => $erreurs,
             'messageSucces' => $messageSucces,
             'adresseMail'   => $_POST['mail'] ?? '',
->>>>>>> controller_gestion_utilisateur
         ]);
+    }
+
+    // RÉINITIALISATION DU MOT DE PASSE
+
+    public function reinitialiser(): void
+    {
+        $dao        = new UtilisateurDao($this->getPdo());
+        $erreur     = null;
+        $lienValide = false;
+
+        $id  = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
+        $exp = (int) ($_GET['exp'] ?? $_POST['exp'] ?? 0);
+        $sig = (string) ($_GET['sig'] ?? $_POST['sig'] ?? '');
+        $u   = ($id > 0) ? $dao->trouverParId($id) : null;
+
+        // Vérification de la validité et de l'authenticité du lien
+        if ($u && $exp >= time()) {
+            $sigAttendue = hash_hmac('sha256', $id . '|' . $exp . '|' . $u['mdp'], self::CLE_SECRETE_RESET);
+            if (hash_equals($sigAttendue, $sig)) {
+                $lienValide = true;
+            }
+        }
+
+        if (!$lienValide) {
+            $erreur = 'Ce lien de réinitialisation est invalide ou a expiré.';
+        } elseif ($this->estPost()) {
+            $mdp    = $_POST['password'] ?? '';
+            $mdp2   = $_POST['password2'] ?? '';
+            $erreur = $this->validerMotDePasse($mdp, $mdp2);
+
+            if ($erreur === null) {
+                if ($dao->modifierMotDePasse($id, $mdp)) {
+                    $_SESSION['flash'] = 'Votre mot de passe a bien été modifié. Vous pouvez vous connecter.';
+                    $this->rediriger('utilisateur', 'login');
+                }
+                $erreur = 'Une erreur est survenue lors de la modification du mot de passe.';
+            }
+        }
+
+        $template = $this->getTwig()->load('reinitialiser_mdp.html.twig');
+        echo $template->render([
+            'lienValide' => $lienValide,
+            'erreur'     => $erreur,
+            'id'         => $id,
+            'exp'        => $exp,
+            'sig'        => $sig,
+        ]);
+    }
+
+    
+    // MÉTHODES PRIVÉES DE VALIDATION
+    
+
+    // Vérifie le format du mot de passe (14 à 20 caractères) et la confirmation
+    private function validerMotDePasse(string $mdp, string $mdp2): ?string
+    {
+        if (
+            mb_strlen($mdp) < 14 ||
+            mb_strlen($mdp) > 20 ||
+            preg_match('/\s/', $mdp) ||
+            !preg_match('/[A-Z]/', $mdp) ||
+            !preg_match('/[a-z]/', $mdp) ||
+            !preg_match('/[0-9]/', $mdp) ||
+            !preg_match('/[^a-zA-Z0-9\s]/', $mdp)
+        ) {
+            return 'Le mot de passe doit contenir entre 14 et 20 caractères, avec au moins une majuscule, une minuscule, un chiffre et un caractère spécial (sans espace).';
+        }
+        if ($mdp !== $mdp2) {
+            return 'Les deux mots de passe ne correspondent pas.';
+        }
+        return null;
+    }
+
+    // Vérifie que le pseudo n'est pas vide
+    private function validerIdentifiant(string $identifiant, array &$erreurs): bool
+    {
+        if ($identifiant === '') {
+            $erreurs[] = 'Veuillez saisir votre pseudo.';
+            return false;
+        }
+        return true;
+    }
+
+    // Vérifie que le mot de passe n'est pas vide
+    private function validerMotDePasseConnexion(string $motDePasse, array &$erreurs): bool
+    {
+        if ($motDePasse === '') {
+            $erreurs[] = 'Veuillez saisir votre mot de passe.';
+            return false;
+        }
+        return true;
     }
 }
