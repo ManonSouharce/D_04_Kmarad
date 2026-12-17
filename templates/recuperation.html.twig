@@ -17,12 +17,11 @@
     </ul>
 {% endif %}
 
-<form method="POST" action="recuperation.php" style="text-align: center;">
-    <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
+<form method="POST" action="index.php?controleur=utilisateur&methode=recuperation" style="text-align: center;">
     <p>Entrez votre adresse e-mail universitaire pour recevoir votre pseudo et un lien de réinitialisation :</p>
     <p>E-mail universitaire : <input type="email" name="mail" value="{{ adresseMail }}" required autocomplete="email"></p>
     <input type="submit" value="Envoyer">
 </form>
 
-<p style="text-align: center;"><a href="login.php">Retour à la connexion</a></p>
+<p style="text-align: center;"><a href="index.php?controleur=utilisateur&methode=login">Retour à la connexion</a></p>
 {% endblock %}
