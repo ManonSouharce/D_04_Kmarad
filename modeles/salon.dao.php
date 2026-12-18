@@ -1,7 +1,7 @@
 <?php
 // =====================================================================
 // SalonDAO : accès à la table SALON.
-// Nouvelles méthodes : findByUtilisateur() et creerAvecCreateur()
+// Nouvelles méthodes : findByUtilisateur() et creerAvecCreateur() | recupererCreateurSalon()
 // (avant : SQL écrit dans accueil.php et contrlCreerSalonRouge.php).
 // =====================================================================
 
@@ -33,6 +33,8 @@ class SalonDAO
         $salon->setNom($data['nom_salon']);
         $salon->setCouleur($data['couleur_salon']);
         $salon->setIdEtablissement($data['id_etablissement']);
+        $salon->setIdCreateur($data['id_utilisateur']);
+        // id_utilisateur = id du créateur du salon
         return $salon;
     }
 
@@ -119,16 +121,16 @@ class SalonDAO
         try {
 
             $stmt = $this->pdo->prepare(
-                "INSERT INTO SALON (nom_salon, couleur_salon, id_etablissement) VALUES (:nom, :couleur, :etab)"
+                "INSERT INTO SALON (nom_salon, couleur_salon, id_etablissement, id_utilisateur) VALUES (:nom, :couleur, :etab, :createur)"
             );
-            $stmt->execute([':nom' => $nom, ':couleur' => $couleur, ':etab' => $idEtablissement]);
+            $stmt->execute([':nom' => $nom, ':couleur' => $couleur, ':etab' => $idEtablissement, ':createur' => $idCreateur]);
 
 
             $idSalon = (int) $this->pdo->lastInsertId();
 
 
             $stmt = $this->pdo->prepare("INSERT INTO UTILISER (id_utilisateur, id_salon) VALUES (:user, :salon)");
-            $stmt->execute([':user' => $idCreateur, ':salon' => $idSalon]);
+            $stmt->execute([':user' => $idCreateur, ':salon' => $idSalon,]);
 
 
             $this->pdo->commit();
@@ -137,5 +139,34 @@ class SalonDAO
             $this->pdo->rollBack();
             throw $e;
         }
+    }
+
+    /*======================================================================================================
+    Nouveau : récupérer le créateur d'un salon rouge ou jaune : 
+    =================================================================================================*/
+    public function recupererCreateurSalon(int $idSalon): ?int
+    {
+        // requête sql pour récupérer l'id du créateur dans le salon concerné
+        $sql = "SELECT id_utilisateur FROM SALON WHERE id_salon = :idSalon";
+        $pdoStatement = $this->pdo->prepare($sql);
+        $pdoStatement->execute([':idSalon' => $idSalon]);
+
+        // récupération du résultat dans la variable idCréateur
+        $idCreateur = $pdoStatement->fetchColumn();
+
+        // renvoie juste le résultat pour être exploitable.
+        return $idCreateur ? (int) $idCreateur : null;
+    }
+
+    /*===========================================================================================
+    Nouveau : fontion qui vérifie si l'utilisteur est inscrit dans le salon : 
+    =============================================================================================*/
+    public function estInscritDansSalon(int $idUtilisateur, int $idSalon): bool
+    {
+        $sql = "SELECT COUNT(*) FROM UTILISER
+            WHERE id_utilisateur = :user AND id_salon = :salon";
+        $pdoStatement = $this->pdo->prepare($sql);
+        $pdoStatement->execute([':user' => $idUtilisateur, ':salon' => $idSalon]);
+        return $pdoStatement->fetchColumn() > 0;
     }
 }
