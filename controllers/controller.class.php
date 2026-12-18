@@ -1,12 +1,11 @@
 <?php
-
     class Controller
     {
-        private PDO $pdo;
-        private \Twig\Loader\FilesystemLoader $loader;
-        private \Twig\Environment $twig;
-        private ?array $get = null;
-        private ?array $post = null;
+        protected PDO $pdo;
+        protected \Twig\Loader\FilesystemLoader $loader;
+        protected \Twig\Environment $twig;
+        protected ?array $get = null;
+        protected ?array $post = null;
 
     public function __construct(\Twig\Environment $twig, \Twig\Loader\FilesystemLoader $loader)
     {
@@ -22,7 +21,7 @@
         }
     }
 
-    public function call()
+    public function call(string $methode)
     {
         if (!method_exists($this, $methode)) {
             throw new Exception("La méthode $methode n'existe pas dans le contrôleur " . static::class);

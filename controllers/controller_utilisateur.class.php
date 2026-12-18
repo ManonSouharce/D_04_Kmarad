@@ -1,6 +1,6 @@
 <?php
 
-class ControllerUtilisateur {
+class ControllerUtilisateur extends Controller {
     private const CLE_SECRETE_RESET = 'HELPudiant_D04_Secret_2026!#';
 
 

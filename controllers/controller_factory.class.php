@@ -1,8 +1,8 @@
 <?php
 
-class ControllerFactory
+class ControllerFactory 
 {
-    public static function getController(string $controleur, \Twig\Loader\FilesystemLoader $loader, \Twig\Environment $twig): getController
+    public static function getController(string $controleur, \Twig\Loader\FilesystemLoader $loader, \Twig\Environment $twig): Controller
     {
         if (!preg_match('/^[a-zA-Z]+$/', $controleur)) {
             throw new Exception("Nom de contrôleur invalide");

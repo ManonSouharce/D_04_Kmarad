@@ -1,0 +1,33 @@
+:root{
+    --kmarad-rouge: #F27983;
+    --kmarad-vert: #A7D9AA;
+    --kmarad-jaune: #F2DC99;
+    --kmarad-noir: #26222A;
+    --kmarad-blanc: #FAF8F6;
+
+
+    --kmarad-rouge-fonce: #E25F6B;
+    --kmarad-vert-fonce: #86C98A;
+    --kmarad-jaune-fonce: #E8CB72;
+
+    --kmarad-rouge-clair: #FDEDEF;
+    --kmarad-vert-clair: #EEF8EF;
+    --kmarad-jaune-clair: #FCF7E8;
+
+    --bs-body-color: var(--kmarad-noir);
+    --bs-body-font-family: "Nunito", system-ui, sans-serif;
+    --bs-enphasis-color: var(--kmarad-noir);
+    --bs-border-color: #D8D4DC;
+    --bs-border-radius: .75rem;
+}
+
+body {
+    background-color: var(--kmarad-blanc);
+}
+
+h1, h2, h3, h4{
+    color: var(--kmarad-noir);
+    font-family: "Fredoka One", "Nunito", sans-serif;
+    font-weight: 600;
+}
+
