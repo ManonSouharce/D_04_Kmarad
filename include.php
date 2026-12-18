@@ -47,7 +47,8 @@ require_once 'modeles/signalement.class.php';
 require_once 'modeles/signalement.dao.php';
 require_once 'modeles/newsletter.class.php';
 require_once 'modeles/newsletter.dao.php';
-
+require_once 'modeles/utiliser.dao.php';
+require_once 'modeles/utiliser.class.php';
 require_once 'controllers/controller.class.php';
 require_once 'controllers/controller_factory.class.php';
 require_once 'controllers/controller_utilisateur.class.php';

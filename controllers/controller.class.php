@@ -27,12 +27,12 @@
             throw new Exception("La méthode $methode n'existe pas dans le contrôleur " . static::class);
         }
 
-        $reflexion = new ReflexionMethod($this, $methode); // Reflection = permet d'inspecter la méthode, si elle est publique ou alors où est ce qu'elle est déclaréee
+        $reflexion = new ReflectionMethod($this, $methode); // Reflection = permet d'inspecter la méthode, si elle est publique ou alors où est ce qu'elle est déclaréee
         if (!$reflexion->isPublic() || $reflexion->getDeclaringClass()->getName() == Controller::class || $reflexion->isConstructor()) {
             throw new Exception("La méthode $methode n'est pas accessible");
         }
 
-        return $this->methode();
+        return $this->$methode();
     }
 
     protected function rediriger(string $controleur, string $methode, array $params = [])

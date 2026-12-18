@@ -1,6 +1,5 @@
 <?php
 
-class ControllerUtilisateur extends Controller {
 class ControllerUtilisateur extends Controller
 {
     // Clé secrète pour signer les liens de réinitialisation de mot de passe
