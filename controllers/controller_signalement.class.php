@@ -84,4 +84,40 @@ class ControllerSignalement extends Controller
             'erreur'      => $signalement === null ? 'Signalement introuvable.' : null, // Si le signalement n'existe pas on envoie un message d'erreur
         ]);
     }
+
+    public function traiter(): void
+    {
+        exigerRole(self::ROLES_MODERATEURS);
+
+        $idSignalement  = (int) ($_GET['id'] ?? 0); // On récupère l'id du signalement dans l'URL
+        
+        $signalementDao = new SignalementDAO($this->getPdo()); // On va chercher le signalement et son message dans la base
+        $signalement    = $signalementDao->findAvecMessage($idSignalement);
+
+        if ($signalement === null) {
+            $template = $this->getTwig()->load('signalement/traiter_signalement.html.twig');
+            echo $template->render(['erreur' => 'Signalement introuvable.']);
+            return;
+        }
+
+        // Si le modérateur a cliqué sur "Bannir le message" on supprime le message et ses signalements
+        if ($this->estPost()) { 
+            $signalementDao->bannirMessage((int) $signalement['id_message']);
+            $this->rediriger('signalement', 'lister');
+            return;
+        }
+
+        // Sinon on récupère les derniers messages du salon pour voir le contexte du message
+        $conversation = $signalementDao->conversationAvant(
+            (int) $signalement['salon'],
+            (int) $signalement['id_message']
+        );
+
+        // On affiche la page avec le signalement, la conversation et le bouton "Bannir"
+        $template = $this->getTwig()->load('signalement/traiter_signalement.html.twig');
+        echo $template->render([
+            'signalement'  => $signalement,
+            'conversation' => $conversation,
+        ]);
+    }
 }
