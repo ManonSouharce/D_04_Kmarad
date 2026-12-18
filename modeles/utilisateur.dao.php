@@ -1,18 +1,18 @@
 <?php
-// =====================================================================
-// UtilisateurDao : accès à la table UTILISATEUR.
-// Changement principal : le PDO est passé au constructeur (avant : "global $pdo").
-// =====================================================================
-
 class UtilisateurDao
 {
     // Connexion à la base
     private PDO $pdo;
 
     // Le contrôleur fournit la connexion : new UtilisateurDao($this->getPdo())
-    public function __construct(PDO $pdo)
+    public function __construct(?PDO $pdo = null)
     {
-        $this->pdo = $pdo;
+        if ($pdo !== null) {
+            $this->pdo = $pdo;
+        } else {
+            global $pdo;
+            $this->pdo = $pdo;
+        }
     }
 
     // Cherche un utilisateur par pseudo ; tableau associatif ou null
@@ -57,7 +57,7 @@ class UtilisateurDao
         return (bool) $stmt->fetch();
     }
 
-    // Retrouve l'établissement à partir du domaine de l'e-mail (après le @)
+    // Retrouve l'établissement à partir du domaine de l'e-mail 
     public function trouverEtablissementParMail(string $mail): ?array
     {
         // "x@iutbayonne.univ-pau.fr" -> "iutbayonne.univ-pau.fr"
@@ -77,8 +77,7 @@ class UtilisateurDao
             }
         }
 
-        // Valeur de secours : tout ce qui finit par univ-pau.fr est rattaché à l'UPPA (id 1)
-        // (avant, iutbayonne.univ-pau.fr était refusé dans ce fichier mais accepté dans profil.dao.php)
+        // Tout ce qui finit par univ-pau.fr est rattaché à l'UPPA (id 1)
         if ($domaine === 'univ-pau.fr' || str_ends_with($domaine, '.univ-pau.fr')) {
             return ['id_etablissement' => 1, 'nom' => 'UPPA'];
         }
@@ -90,12 +89,12 @@ class UtilisateurDao
     // Crée un compte ; renvoie vrai si l'insertion a réussi
     public function creer(array $d, string $motDePasse): bool
     {
-        // Double sécurité : pseudo ou mail déjà pris -> échec
+        // Double sécurité 
         if ($this->pseudoExiste($d['pseudo']) || $this->mailExiste($d['mail'])) {
             return false;
         }
 
-        // Calcul du prochain id (la colonne n'est pas en AUTO_INCREMENT dans votre base)
+        // Calcul du prochain id 
         $stmtMaxId = $this->pdo->query('SELECT MAX(id_utilisateur) FROM UTILISATEUR');
         $maxId = $stmtMaxId->fetchColumn();
         $nouvelId = $maxId ? (int) $maxId + 1 : 1;
@@ -115,14 +114,14 @@ class UtilisateurDao
             'avatar'          => 'default.png',
             'etablissement'   => $d['etablissement'] ?? 1,
             'mail'            => strtolower(trim($d['mail'])),
-            'mdp'             => password_hash($motDePasse, PASSWORD_DEFAULT), // jamais le mot de passe en clair
+            'mdp'             => password_hash($motDePasse, PASSWORD_DEFAULT), 
             'nom'             => $d['nom'],
             'prenom'          => $d['prenom'],
             'pseudo'          => $d['pseudo'],
             'role'            => $d['role'],
             'solde_pieces'    => 0,
             'newsletter'      => $inscritNewsletter ? 1 : 0,
-            'date_newsletter' => $inscritNewsletter ? date('Y-m-d H:i:s') : null, // preuve du consentement
+            'date_newsletter' => $inscritNewsletter ? date('Y-m-d H:i:s') : null, // preuve du consentement c'est obligé on a vu en droit
         ]);
     }
 
@@ -150,7 +149,7 @@ class UtilisateurDao
         ]);
     }
 
-    // NOUVEAU (Bootstrap) : nom de l'établissement, affiché en haut à gauche comme sur les maquettes
+    // Nom de l'établissement
     public function trouverNomEtablissement(int $idEtablissement): ?string
     {
         $stmt = $this->pdo->prepare('SELECT nom_etablissement FROM ETABLISSEMENT WHERE id_etablissement = :id');
@@ -160,14 +159,14 @@ class UtilisateurDao
         return $nom !== false ? (string) $nom : null;
     }
 
-    // NOUVEAU : ajoute des pièces au solde (avant : requête écrite directement dans salonVert.php)
+    // Ajoute des pièces au solde 
     public function ajouterPieces(int $idUtilisateur, int $nombre): bool
     {
         $stmt = $this->pdo->prepare('UPDATE UTILISATEUR SET solde_pieces = solde_pieces + :nb WHERE id_utilisateur = :id');
         return $stmt->execute(['nb' => $nombre, 'id' => $idUtilisateur]);
     }
 
-    // NOUVEAU : lit le solde actuel de pièces
+    // Lit le solde actuel de pièces
     public function getSolde(int $idUtilisateur): int
     {
         $stmt = $this->pdo->prepare('SELECT solde_pieces FROM UTILISATEUR WHERE id_utilisateur = :id');
