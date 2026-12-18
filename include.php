@@ -1,15 +1,11 @@
 <?php
-session_start();
+//session_start();
 require_once 'vendor/autoload.php';
 
 //Ajout du fichier constantes qui permet de configurer le site
 require_once 'config/constantes.php';
 require_once 'config/twig.php';
 
-
-require_once 'config/twig.php';
-
-require_once 'config/twig.php';
 
 // Création de la connexion PDO à la base de données
 try {

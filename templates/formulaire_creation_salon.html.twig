@@ -1,14 +1,15 @@
 {% extends 'base_template.html.twig' %}
 
-{% block title %}{{ constant('WEBSITE_TITLE') }} - Création d'un salon rouge{% endblock %}
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Création d'un salon{% endblock %}
 
 {% block content %}
     <main>
-        <h1>Création d'un salon rouge</h1> 
+        <h1>Création d'un salon</h1> 
         
-        <form action="contrlCreerSalonRouge.php" method="POST">
+        <form action="index.php?controleur=salon&methode=creerSalon" method="POST">
+            <input type="hidden" name="couleur" value="{{ couleur }}">
             <label for="contenuMessage">
-                <h2>Quelle est votre question pour ce salon rouge ?</h2>
+                <h2>Quelle est votre question pour ce salon {{ couleur }} ?</h2>
             </label>
             <input type="text" id="contenuMessage" name="contenuMessage" required>
             

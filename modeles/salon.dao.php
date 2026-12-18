@@ -59,7 +59,7 @@ class SalonDAO
         return $data ? $this->hydrate($data) : null;
     }
 
-    
+
     public function findAll(): array
     {
         $sql = "SELECT * FROM SALON";
@@ -70,7 +70,7 @@ class SalonDAO
         return $this->hydrateAll($data);
     }
 
-    
+
     public function findByUtilisateur(int $idUtilisateur): array
     {
         $sql = "SELECT S.*
@@ -84,7 +84,7 @@ class SalonDAO
         return $this->hydrateAll($pdoStatement->fetchAll());
     }
 
-    
+
     public function findRejoignables(int $idUtilisateur, int $idEtablissement): array
     {
         $sql = "SELECT S.*
@@ -141,6 +141,21 @@ class SalonDAO
         }
     }
 
+    public function supprimer(int $idSalon): void
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $this->pdo->prepare("DELETE FROM SIGNALEMENT WHERE id_message IN (SELECT id_message FROM MESSAGE WHERE salon = :salon)")->execute([':salon' => $idSalon]);
+            $this->pdo->prepare("DELETE FROM MESSAGE WHERE salon = :salon")->execute([':salon' => $idSalon]);
+            $this->pdo->prepare("DELETE FROM UTILISER WHERE id_salon = :salon")->execute([':salon' => $idSalon]);
+            $this->pdo->prepare("DELETE FROM SALON WHERE id_salon = :salon")->execute([':salon' => $idSalon]);
+            $this->pdo->commit();
+        } catch (Exception $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
     /*======================================================================================================
     Nouveau : récupérer le créateur d'un salon rouge ou jaune : 
     =================================================================================================*/
@@ -168,5 +183,16 @@ class SalonDAO
         $pdoStatement = $this->pdo->prepare($sql);
         $pdoStatement->execute([':user' => $idUtilisateur, ':salon' => $idSalon]);
         return $pdoStatement->fetchColumn() > 0;
+    }
+    public function findMembres(int $idSalon): array
+    {
+        $sql = "SELECT U.id_utilisateur, U.pseudo
+            FROM UTILISER X
+            INNER JOIN UTILISATEUR U ON U.id_utilisateur = X.id_utilisateur
+            WHERE X.id_salon = :salon
+            ORDER BY U.pseudo";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([':salon' => $idSalon]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }

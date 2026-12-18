@@ -1,46 +1,30 @@
 {% extends 'base_template.html.twig' %}
     
-{% block title %}{{ constant('WEBSITE_TITLE') }} - Accueil</title> {% endblock %}
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Accueil {% endblock %}
     
 {% block content %}
     <main>
         <h1>Page d'accueil HELPudiant</h1>
-        <div id="sidebar" class="salonVignette">
-            <ul>
-                <li><a href="./magasin.php">Magasin</a></li>
+        <ul>
+            <li><a href="index.php?controleur=magasin&methode=lister">Magasin</a></li>
+            {% for s in salons %}
+                <li><a href="index.php?controleur=salon&methode=afficher&id_salon={{ s.id }}">{{ s.nom }}</a> ({{ s.couleur }})</li>
+            {% else %}
+                <li>Aucun salon disponible</li>
+            {% endfor %}
+        </ul>
 
-                {% for salon in salons %}
-                    {% set couleur = salon.couleur_salon|lower %}
+        {% if salonsRejoignables is not empty %}
+            <h2>Salons à rejoindre</h2>
+            {% for s in salonsRejoignables %}
+                <form method="POST" action="index.php?controleur=salon&methode=rejoindreSalon">
+                    <input type="hidden" name="id_salon" value="{{ s.id }}">
+                    <button type="submit">{{ s.nom }} ({{ s.couleur }})</button>
+                </form>
+            {% endfor %}
+        {% endif %}
 
-                    {% if couleur == 'rouge' %}
-                        <li>
-                            <a href="./salonRouge.php?id_salon={{ salon.id_salon }}">
-                                {{ salon.nom_salon }}
-                            </a>
-                        </li>
-                    {% elseif couleur == 'jaune' %}
-                        <li>
-                            <a href="./salonJaune.php?id_salon={{ salon.id_salon }}">
-                                {{ salon.nom_salon }}
-                            </a>
-                        </li>
-                    {% else %}
-                        <li>
-                            <a href="./salonVert.php?id_salon={{ salon.id_salon }}">
-                                {{ salon.nom_salon }}
-                            </a>
-                        </li>
-                    {% endif %}
-                {% else %}
-                    <li>Aucun salon disponible</li>
-                {% endfor %}
-            </ul>
-        </div>
-        <div id="salonOuvert" class="salon">
-            Messages
-        </div>
-        <a href="creerSalonRouge.php" >+ Salon Rouge</a><br>
-        </body>
+        <a href="index.php?controleur=salon&methode=afficherCreation&couleur=rouge">+ Salon rouge</a><br>
+        <a href="index.php?controleur=salon&methode=afficherCreation&couleur=jaune">+ Salon jaune</a>
     </main>
-    
 {% endblock %}

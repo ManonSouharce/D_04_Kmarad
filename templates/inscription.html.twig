@@ -13,7 +13,7 @@
     </ul>
 {% endif %}
 
-<form method="POST" action="inscription.php">
+<form method="POST" action="index.php?controleur=utilisateur&methode=inscription">
     <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
 
     <p>
@@ -71,12 +71,12 @@
     <p>
         <small>
             En créant un compte, vous reconnaissez avoir pris connaissance de la
-            <a href="politique_cu.php" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>.
+            <a href="index.php?controleur=newsletter&methode=politique" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>.
         </small>
     </p>
 
     <input type="submit" value="Créer mon compte">
 </form>
 
-<p>Déjà un compte ? <a href="login.php">Se connecter</a></p>
+<p>Déjà un compte ? <a href="index.php?controleur=utilisateur&methode=login">Se connecter</a></p>
 {% endblock %}

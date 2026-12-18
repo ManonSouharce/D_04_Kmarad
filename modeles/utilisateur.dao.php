@@ -114,7 +114,7 @@ class UtilisateurDao
             'avatar'          => 'default.png',
             'etablissement'   => $d['etablissement'] ?? 1,
             'mail'            => strtolower(trim($d['mail'])),
-            'mdp'             => password_hash($motDePasse, PASSWORD_DEFAULT), 
+            'mdp'             => password_hash($motDePasse, PASSWORD_DEFAULT),
             'nom'             => $d['nom'],
             'prenom'          => $d['prenom'],
             'pseudo'          => $d['pseudo'],
@@ -179,5 +179,12 @@ class UtilisateurDao
     {
         $stmt = $this->pdo->prepare('DELETE FROM UTILISATEUR WHERE id_utilisateur = :id');
         return $stmt->execute(['id' => $id]);
+    }
+    public function findIdEtablissement(int $idUtilisateur): ?int
+    {
+        $stmt = $this->pdo->prepare('SELECT etablissement FROM UTILISATEUR WHERE id_utilisateur = :id');
+        $stmt->execute(['id' => $idUtilisateur]);
+        $idEtab = $stmt->fetchColumn();
+        return $idEtab !== false && $idEtab !== null ? (int) $idEtab : null;
     }
 }

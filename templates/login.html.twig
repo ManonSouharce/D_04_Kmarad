@@ -17,7 +17,7 @@
     </ul>
 {% endif %}
 
-<form method="POST" action="login.php">
+<form method="POST" action="index.php?controleur=utilisateur&methode=login">
     <input type="hidden" name="csrf" value="{{ jetonCsrf }}">
     <p>Pseudo : <input type="text" name="identifiant" value="{{ identifiant }}" required autocomplete="username"></p>
     <p>Mot de passe : <input type="password" name="password" required autocomplete="current-password"></p>
@@ -25,8 +25,8 @@
 </form>
 
 <p>
-    <a href="recuperation.php">Pseudo ou mot de passe oublié ?</a>
+    <a href="index.php?controleur=utilisateur&methode=recuperation">Pseudo ou mot de passe oublié ?</a>
 </p>
 
-<p>Pas encore de compte ? <a href="inscription.php">Créer un compte</a></p>
+<p>Pas encore de compte ? <a href="index.php?controleur=utilisateur&methode=inscription">Créer un compte</a></p>
 {% endblock %}

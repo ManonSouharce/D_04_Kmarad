@@ -2,69 +2,75 @@
 
 {% block title %}{{ constant('WEBSITE_TITLE') }} - {{ salon.nom }}{% endblock %}
 
-{% block main %}
+{% block content %}
 
-<section class="salon salon-{{ couleur }}">
+    <section class="salon salon-{{ couleur }}">
 
-    <div class="salon-entete d-flex justify-content-between align-items-center gap-2">
-        <h1 class="h5 mb-0 titre-salon text-truncate">{{ salon.nom }}</h1>
-        <span class="badge rounded-pill bg-noir">Salon {{ couleur }}</span>
-    </div>
-
-    <div class="salon-chat">
-        {% for msg in messages %}
-            {% if msg.utilisateur == id_user %}
-                {% set moi = true %}
-            {% else %}
-                {% set moi = false %}
-            {% endif %}
-            <div class="d-flex mb-2">
-                <div class="bulle {{ moi ? 'bulle-moi' : 'bulle-autre' }}">
-                    <div class="d-flex gap-2 align-items-baseline">
-                        <span class="auteur">{{ moi ? 'Moi' : msg.pseudo }}</span>
-                        <span class="heure">{{ msg.date_publication|date('H:i', false) }}</span>
-                    </div>
-                    <div>{{ msg.contenu }}</div>
-                    {% if not moi %}
-                        <button type="button" class="btn btn-link p-0 lien-signaler"
-                                data-bs-toggle="modal" data-bs-target="#modalSignaler"
-                                data-id-message="{{ msg.id_message }}" data-contenu="{{ msg.contenu }}">
-                            Signaler
-                        </button>
-                    {% endif %}
-                </div>
-            </div>
-        {% else %}
-            <p class="text-center text-body-secondary my-5">Aucun message dans ce salon pour le moment.</p>
-        {% endfor %}
-    </div>
-    <div class="salon-barre">
-        <form class="d-flex gap-2" method="POST" action="index.php?controleur=message&methode=envoyer">
-            <input type="hidden" name="id_salon" value="{{ salon.id }}">
-            <label for="contenuMessage" class="visually-hidden">Votre message</label>
-            <input type="text" id="contenuMessage" name="contenuMessage" class="form-control" placeholder="Écrire un message..." maxlength="255" required autocomplete="off">
-            <button type="submit" class="btn btn-noir">Envoyer</button>
-        </form>
-
-
-        <div class="d-flex flex-wrap gap-2 justify-content-end mt-2">
-            {% if couleur in ['vert', 'jaune'] %}
-                <a class="btn btn-rouge btn-sm" href="index.php?controleur=salon&methode=creer&couleur=rouge">Créer un salon rouge</a>
-            {% endif %}
-            {% if couleur == 'vert' %}
-                <a class="btn btn-jaune btn-sm" href="index.php?controleur=salon&methode=creer&couleur=jaune">Créer un salon jaune</a>
-            {% endif %}
-            {% if couleur == 'rouge' %}
-                <form method="POST" action="index.php?controleur=salon&methode=satisfait">
-                    <input type="hidden" name="id_salon" value="{{ salon.id }}">
-                    <button type="submit" class="btn btn-vert btn-sm">Satisfait de la réponse</button>
-                </form>
-            {% endif %}
-            {% if couleur != 'vert' %}
-                <button type="button" class="btn btn-outline-noir btn-sm" data-bs-toggle="modal" data-bs-target="#modalQuitter">
-                    Quitter le salon
-                </button>
-            {% endif %}
+        <div class="salon-entete d-flex justify-content-between align-items-center gap-2">
+            <h1 class="h5 mb-0 titre-salon text-truncate">{{ salon.nom }}</h1>
+            <span class="badge rounded-pill bg-noir">Salon {{ couleur }}</span>
         </div>
-    </div>
-</section>
+
+        <div class="salon-chat">
+            {% for msg in messages %}
+                {% if msg.utilisateur == id_user %}
+                    {% set moi = true %}
+                {% else %}
+                    {% set moi = false %}
+                {% endif %}
+                <div class="d-flex mb-2">
+                    <div class="bulle {{ moi ? 'bulle-moi' : 'bulle-autre' }}">
+                        <div class="d-flex gap-2 align-items-baseline">
+                            <span class="auteur">{{ moi ? 'Moi' : msg.pseudo }}</span>
+                            <span class="heure">{{ msg.date_publication|date('H:i', false) }}</span>
+                        </div>
+                        <div>{{ msg.contenu }}</div>
+                        {% if not moi %}
+                            <a class="lien-signaler" href="index.php?controleur=signalement&methode=signaler&id_message={{ msg.id_message }}">Signaler</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-center text-body-secondary my-5">Aucun message dans ce salon pour le moment.</p>
+            {% endfor %}
+        </div>
+        <div class="salon-barre">
+            <form class="d-flex gap-2" method="POST" action="index.php?controleur=message&methode=envoyer">
+                <input type="hidden" name="id_salon" value="{{ salon.id }}">
+                <label for="contenuMessage" class="visually-hidden">Votre message</label>
+                <input type="text" id="contenuMessage" name="contenuMessage" class="form-control" placeholder="Écrire un message..." maxlength="255" required autocomplete="off">
+                <button type="submit" class="btn btn-noir">Envoyer</button>
+            </form>
+
+
+            <div class="d-flex flex-wrap gap-2 justify-content-end mt-2">
+                {% if couleur in ['vert', 'jaune'] %}
+                    <a class="btn btn-rouge btn-sm" href="index.php?controleur=salon&methode=afficherCreation&couleur=rouge">Créer un salon rouge</a>
+                {% endif %}
+                {% if couleur == 'vert' %}
+                    <a class="btn btn-jaune btn-sm" href="index.php?controleur=salon&methode=afficherCreation&couleur=jaune">Créer un salon jaune</a>
+                {% endif %}
+                {% if couleur == 'rouge' and estCreateur %}
+                    <form method="POST" action="index.php?controleur=salon&methode=satisfait">
+                        <input type="hidden" name="id_salon" value="{{ salon.id }}">
+                        <select name="id_aideur" required>
+                            <option value="">Qui vous a aidé ?</option>
+                            {% for m in membres|filter(m => m.id_utilisateur != id_user) %}
+                                <option value="{{ m.id_utilisateur }}">{{ m.pseudo }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-vert btn-sm">Satisfait de la réponse</button>
+                    </form>
+                {% endif %}
+                {% if couleur != 'vert' %}
+                    <button type="button" class="btn btn-outline-noir btn-sm" data-bs-toggle="modal" data-bs-target="#modalQuitter">
+                        Quitter le salon
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% if couleur != 'vert' %}
+        {% include 'popUpConfirmationQuitterSalon.html.twig' %}
+    {% endif %}
+{% endblock %}
