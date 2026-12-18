@@ -2,6 +2,6 @@
     "require": {
         "twig/twig": "^3.30",
         "twig/intl-extra": "^3.30",
-        "symfony/yaml": "^8.1"
+        "symfony/yaml": "^8.2"
     }
 }

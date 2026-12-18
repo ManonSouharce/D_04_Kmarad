@@ -11,6 +11,15 @@ de l'établissement pourront rejoindre le salon rouge ou jaune (FONCTION REJOIND
  =======================================================================================================================================*/
  class ControllerSalon extends Controller 
 {
+    public function accueil(): void
+    {
+        exigerConnexion();
+
+        $template = $this->getTwig()->load('accueil.html.twig');
+        echo $template->render($this->donneesSidebar() + [
+            'menu' => 'accueil',
+        ]);
+    }
 
 
     public function creerNouveauSalonRouge(): void
