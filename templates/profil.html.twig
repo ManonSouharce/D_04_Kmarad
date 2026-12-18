@@ -1,48 +1,40 @@
 {% extends 'base_template.html.twig' %}
 
-{% block title %}{{ constant('WEBSITE_TITLE') }} - Profil{% endblock %}
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Compte{% endblock %}
 
 {% block content %}
-    <main>
-        <h1>Profil utilisateur HELPudiant</h1>
+<div class="container py-4">
+    <div class="row g-4">
+        {# Onglets à gauche #}
+        <div class="col-md-3">
+            {% include 'compte_onglets.html.twig' with { onglet: 'informations', afficher_signalements: est_moderateur } %}
+        </div>
 
-        <section>
-            <h2>Mes informations</h2>
-            <table>
-                <tr>
-                    <th>Pseudo</th>
-                    <td>{{ profil.pseudo }}</td>
-                </tr>
-                <tr>
-                    <th>Prénom</th>
-                    <td>{{ profil.prenom }}</td>
-                </tr>
-                <tr>
-                    <th>Nom</th>
-                    <td>{{ profil.nom }}</td>
-                </tr>
-                <tr>
-                    <th>E-mail</th>
-                    <td>{{ profil.email }}</td>
-                </tr>
-                <tr>
-                    <th>Fonction</th>
-                    <td>{{ profil.role }}</td>
-                </tr>
-            </table>
-        </section>
-
-        <section>
-            <h2>Mes préférences</h2>
-            <p><a href="newsletter.php">Gérer mon abonnement à la newsletter</a></p>
-        </section>
-
-        <section>
-            <h2>Session</h2>
-            <form method="POST" action="logout.php">
-                <input type="hidden" name="csrf" value="{{ csrf_logout }}">
-                <button type="submit" class="btn-logout">Se déconnecter</button>
-            </form>
-        </section>
-    </main>
+        {# "Information du compte" #}
+        <div class="col-md-9">
+            <div class="card card-helpu">
+                <div class="card-header bg-vert">Information du compte</div>
+                <div class="card-body">
+                    {# table-borderless : tableau sans bordures (Bootstrap) #}
+                    <table class="table table-borderless mb-0">
+                        <tbody>
+                            <tr><th scope="row" class="w-25">Pseudo</th><td>{{ profil.pseudo }}</td></tr>
+                            <tr><th scope="row">Prénom</th><td>{{ profil.prenom }}</td></tr>
+                            <tr><th scope="row">Nom</th><td>{{ profil.nom }}</td></tr>
+                            <tr><th scope="row">E-mail</th><td>{{ profil.email }}</td></tr>
+                            <tr><th scope="row">Fonction</th><td>{{ profil.role }}</td></tr>
+                            <tr><th scope="row">Solde</th><td>{{ session.solde_pieces }} pièces</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap gap-2 justify-content-between">
+                    <a class="btn btn-outline-noir" href="index.php?controleur=newsletter&methode=gerer">Gérer mon abonnement à la newsletter</a>
+                    <form method="POST" action="index.php?controleur=utilisateur&methode=logout">
+                        <button type="submit" class="btn btn-rouge">Se déconnecter</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
