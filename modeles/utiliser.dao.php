@@ -25,7 +25,6 @@ class UtiliserDAO
         return $this->pdo;
     }
 
-    // NOUVEAU : vrai si l'utilisateur est membre du salon
     public function estInscrit(int $idUtilisateur, int $idSalon): bool
     {
         $sql = "SELECT COUNT(*) FROM UTILISER WHERE id_utilisateur = :user AND id_salon = :salon";
@@ -36,10 +35,9 @@ class UtiliserDAO
         return (int) $stmt->fetchColumn() > 0;
     }
 
-    // Ajoute l'utilisateur au salon s'il n'y est pas déjà
+
     public function rejoindreSalon(int $idUtilisateur, int $idSalon): void
     {
-        // Déjà inscrit : on ne fait rien (évite un doublon de clé primaire)
         if ($this->estInscrit($idUtilisateur, $idSalon)) {
             return;
         }
@@ -48,7 +46,7 @@ class UtiliserDAO
         $stmt->execute([':user' => $idUtilisateur, ':salon' => $idSalon]);
     }
 
-    // NOUVEAU : retire l'utilisateur du salon ("quitter salon")
+ 
     public function quitter(int $idUtilisateur, int $idSalon): bool
     {
         $sql = "DELETE FROM UTILISER WHERE id_utilisateur = :user AND id_salon = :salon";

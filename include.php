@@ -28,10 +28,11 @@ require_once 'auth.php';
 $twig->addGlobal('app_connecte', estConnecte());
 $twig->addGlobal('app_prenom', $_SESSION['prenom'] ?? '');
 $twig->addGlobal('session', $_SESSION);
-// Jeton CSRF du bouton de déconnexion (utilisé dans base_template et profil)
-$twig->addGlobal('csrf_logout', estConnecte() ? csrfToken('csrf_logout') : '');
+$twig->addGlobal('app_jeton', $_SESSION['jeton'] ?? null);
+
 require_once 'modeles/profil.class.php';
 require_once 'modeles/profil.dao.php';
+require_once 'modeles/utilisateur.dao.php';
 require_once 'modeles/message.class.php';
 require_once 'modeles/message.dao.php';
 require_once 'modeles/etablissement.class.php';
@@ -44,3 +45,16 @@ require_once 'modeles/cosmetique.class.php';
 require_once 'modeles/cosmetique.dao.php';
 require_once 'modeles/signalement.class.php';
 require_once 'modeles/signalement.dao.php';
+require_once 'modeles/newsletter.class.php';
+require_once 'modeles/newsletter.dao.php';
+require_once 'modeles/utiliser.dao.php';
+require_once 'modeles/utiliser.class.php';
+require_once 'controllers/controller.class.php';
+require_once 'controllers/controller_factory.class.php';
+require_once 'controllers/controller_utilisateur.class.php';
+require_once 'controllers/controller_salon.class.php';
+require_once 'controllers/controller_message.class.php';
+require_once 'controllers/controller_signalement.class.php';
+require_once 'controllers/controller_magasin.class.php';
+require_once 'controllers/controller_newsletter.class.php';
+

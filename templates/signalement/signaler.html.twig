@@ -1,28 +1,27 @@
 {% extends 'base_template.html.twig' %}
 
-{% block title %}Signaler un message{% endblock %}
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Signaler un message{% endblock %}
 
-{% block contenu %}
-    <h1>Justifiez votre signalement</h1>
+{% block content %}
+<div class="container py-4">
+    <h1 class="h3">Signaler un message</h1>
 
-    {% if not message %}
-        <p>{{ erreur }}</p>
-        <p><a href="accueil.php">Retour à l'accueil</a></p>
-    {% else %}
+    {% if erreur %}
+        <div class="alert alert-danger">{{ erreur }}</div>
+    {% endif %}
+
+    {% if message %}
         <p><strong>Message signalé :</strong> {{ message.contenu }}</p>
 
-        {% if erreur %}
-            <p>{{ erreur }}</p>
-        {% endif %}
+        <form method="POST" action="index.php?controleur=signalement&methode=signaler&id_message={{ message.id }}">
+            <label for="justification" class="form-label">Justification (obligatoire)</label>
+            <textarea id="justification" name="contenu_du_signalement" class="form-control mb-3" rows="5" maxlength="255" required>{{ contenu }}</textarea>
 
-        <form method="POST" action="signaler.php?id_message={{ message.id_message }}">
-            <p>
-                <textarea name="contenu_du_signalement" rows="6" cols="60" maxlength="255" required>{{ contenu }}</textarea>
-            </p>
-            <p>
-                <a href="accueil.php">Annuler</a>
-                <input type="submit" value="Confirmer">
-            </p>
+            <button type="submit" class="btn btn-rouge">Confirmer</button>
+            <a class="btn btn-outline-noir" href="index.php?controleur=salon&methode=afficher&id_salon={{ message.salon }}">Annuler</a>
         </form>
+    {% else %}
+        <a class="btn btn-outline-noir" href="index.php?controleur=salon&methode=accueil">Retour à l'accueil</a>
     {% endif %}
+</div>
 {% endblock %}

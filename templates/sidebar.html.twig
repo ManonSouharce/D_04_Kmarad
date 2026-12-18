@@ -1,0 +1,8 @@
+
+<nav class="sidebar">
+  <a href="index.php">Accueil</a>
+  {% for salon in salons %}
+    <a href="index.php?controleur=salon&methode=afficher&id={{ salon.id }}">{{ salon.nom }}</a>
+  {% endfor %}
+  <a href="index.php?controleur=salon&methode=afficherCreation">+ Nouveau salon</a>
+</nav>

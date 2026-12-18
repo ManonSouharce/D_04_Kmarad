@@ -1,28 +1,20 @@
 {% extends 'base_template.html.twig' %}
 
-{% block title %}Signalement{% endblock %}
+{% block title %}{{ constant('WEBSITE_TITLE') }} - Signalement{% endblock %}
 
-{% block contenu %}
-    <h1>Signalement</h1>
-
+{% block content %}
+<div class="container py-4">
     {% if erreur %}
-        <p>{{ erreur }}</p>
-        <p><a href="signalements.php">Retour à la liste</a></p>
+        <div class="alert alert-danger">{{ erreur }}</div>
     {% else %}
-        <table>
-            <tr>
-                <th>Message signalé</th>
-                <td>{{ signalement.contenu }}</td>
-            </tr>
-            <tr>
-                <th>Description du signalement</th>
-                <td>{{ signalement.contenu_du_signalement }}</td>
-            </tr>
-        </table>
+        <h1 class="h4">Signalement</h1>
 
-        <p>
-            <a href="signalements.php">Annuler</a>
-            <a href="traiter_signalement.php?id={{ signalement.id_signalement }}">Traiter</a>
-        </p>
+        <p><strong>Message signalé :</strong><br>{{ signalement.contenu }}</p>
+        <p><strong>Description :</strong><br>{{ signalement.contenu_du_signalement }}</p>
+
+        <a class="btn btn-noir" href="index.php?controleur=signalement&methode=traiter&id={{ signalement.id_signalement }}">Traiter</a>
     {% endif %}
+
+    <a class="btn btn-outline-noir" href="index.php?controleur=signalement&methode=lister">Retour</a>
+</div>
 {% endblock %}

@@ -1,0 +1,11 @@
+<nav class="nav nav-pills flex-md-column gap-1 mb-3" aria-label="Onglets du compte">
+    <a class="nav-link {{ onglet == 'informations' ? 'active bg-noir' : 'text-dark' }}"
+       href="index.php?controleur=utilisateur&methode=profil">Informations</a>
+
+    {% if afficher_signalements %}
+        <a class="nav-link {{ onglet == 'signalements' ? 'active bg-noir' : 'text-dark' }}"
+           href="index.php?controleur=signalement&methode=lister">Signalements</a>
+    {% endif %}
+
+    <a class="nav-link disabled" aria-disabled="true">Cosmétiques (bientôt)</a>
+</nav>
