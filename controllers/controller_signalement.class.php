@@ -67,4 +67,21 @@ class ControllerSignalement extends Controller
             'menu'         => 'signalements',
         ]);
     }
+
+    public function afficher(): void
+    {
+        exigerRole(self::ROLES_MODERATEURS);
+
+        $idSignalement  = (int) ($_GET['id'] ?? 0); // On récupère l'id du signalement dans l'URL
+        
+        $signalementDao = new SignalementDAO($this->getPdo()); // On va chercher le signalement et son message dans la base
+        $signalement    = $signalementDao->findAvecMessage($idSignalement);
+
+        // On affiche la page du signalement
+        $template = $this->getTwig()->load('signalement/signalement.html.twig');
+        echo $template->render([
+            'signalement' => $signalement,
+            'erreur'      => $signalement === null ? 'Signalement introuvable.' : null, // Si le signalement n'existe pas on envoie un message d'erreur
+        ]);
+    }
 }
