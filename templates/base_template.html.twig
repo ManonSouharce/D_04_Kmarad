@@ -10,6 +10,7 @@
     <title>{% block title %}{{ constant('WEBSITE_TITLE')}} - {% endblock %}</title>
 </head>
 <body>
+     {% include 'sidebar.html.twig' %}
     <header>
         <img src="./images/logoPetit.png" width="100" height="100" alt="Logo de l application version petite version petite">
         {% if session.pseudo %} {# ou session.identifiant selon ce que tu as choisi #}
