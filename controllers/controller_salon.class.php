@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/include.php';
+//require_once __DIR__ . '/include.php'; // pas besoin de l'ajouter c'est l'index qui le fait déjà. 
 //require_once __DIR__ . '/modeles/quitterSalon.php'; // Adapte le sous-dossier si quitterSalon.php est dans modeles/
 
 /**==========================================================================================================================================
@@ -194,12 +194,13 @@ de l'établissement pourront rejoindre le salon rouge ou jaune (FONCTION REJOIND
     }
 
         // Redirige PUIS arrête le script : rien ne s'exécute après un appel à rediriger()
+        /*
     private function rediriger(string $url = 'index.php'): void{
             header('Location: ' . $url);
             exit();
         }
 
-    // je en sais pas si c'est nécéssaire mais bon... 
+    // je en sais pas si c'est nécéssaire mais bon... */
 
 }
  
